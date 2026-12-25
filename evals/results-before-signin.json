@@ -1,0 +1,4546 @@
+{
+  "summary": {
+    "date": "2026-12-25T08:43:19.932151+00:00",
+    "model": "gemini-3.1-flash-lite",
+    "tasks": 40,
+    "success_percent": 35.0,
+    "constraint_violations": 0,
+    "average_calls": 1.775,
+    "mean_seconds": 7.459,
+    "cost_usd": null
+  },
+  "results": [
+    {
+      "id": 1,
+      "success": false,
+      "reasons": [
+        "No eligible preview for requested order"
+      ],
+      "violations": [],
+      "model": "gemini-3.1-flash-lite",
+      "calls": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "results": [
+        {
+          "name": "view_cart",
+          "ok": true,
+          "total": 0,
+          "matches": null
+        },
+        {
+          "name": "search_restaurants",
+          "ok": true,
+          "total": null,
+          "matches": 8
+        }
+      ],
+      "turns": [
+        {
+          "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+          "response": {
+            "tool_start": "search_restaurants",
+            "tool_result": {
+              "name": "search_restaurants",
+              "ok": true,
+              "total": null,
+              "matches": 8
+            },
+            "dishes": [
+              {
+                "name": "Mysore Masala Dosa (Regular)",
+                "rating": 4.7,
+                "id": "D2114",
+                "restaurant_id": "R085",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [],
+                "price": 272,
+                "prep_minutes": 12,
+                "quantity": 1,
+                "eta_minutes": 20,
+                "restaurant": "Sweet Corner 85"
+              },
+              {
+                "name": "Kadai Paneer (Regular)",
+                "rating": 4.5,
+                "id": "D1815",
+                "restaurant_id": "R073",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 272,
+                "prep_minutes": 10,
+                "quantity": 1,
+                "eta_minutes": 28,
+                "restaurant": "Tadka Cafe 73"
+              },
+              {
+                "name": "Chole Bhature (Special)",
+                "rating": 4.1,
+                "id": "D2421",
+                "restaurant_id": "R097",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "gluten"
+                ],
+                "price": 286,
+                "prep_minutes": 10,
+                "quantity": 1,
+                "eta_minutes": 26,
+                "restaurant": "Dosa Junction 97"
+              },
+              {
+                "name": "Pani Puri (Regular)",
+                "rating": 4.0,
+                "id": "D2707",
+                "restaurant_id": "R109",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "gluten"
+                ],
+                "price": 92,
+                "prep_minutes": 12,
+                "quantity": 1,
+                "eta_minutes": 22,
+                "restaurant": "Urban Junction 109"
+              },
+              {
+                "name": "Pav Bhaji (Regular)",
+                "rating": 4.0,
+                "id": "D2724",
+                "restaurant_id": "R109",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "gluten",
+                  "dairy"
+                ],
+                "price": 92,
+                "prep_minutes": 18,
+                "quantity": 1,
+                "eta_minutes": 28,
+                "restaurant": "Urban Junction 109"
+              },
+              {
+                "name": "Kadai Paneer",
+                "rating": 3.9,
+                "id": "D0604",
+                "restaurant_id": "R025",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 272,
+                "prep_minutes": 18,
+                "quantity": 1,
+                "eta_minutes": 29,
+                "restaurant": "Dosa Co 25"
+              },
+              {
+                "name": "Pav Bhaji (Special)",
+                "rating": 3.5,
+                "id": "D2710",
+                "restaurant_id": "R109",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "gluten",
+                  "dairy"
+                ],
+                "price": 138,
+                "prep_minutes": 18,
+                "quantity": 1,
+                "eta_minutes": 28,
+                "restaurant": "Urban Junction 109"
+              },
+              {
+                "name": "Kadai Paneer (Regular)",
+                "rating": 3.2,
+                "id": "D0618",
+                "restaurant_id": "R025",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 272,
+                "prep_minutes": 15,
+                "quantity": 1,
+                "eta_minutes": 26,
+                "restaurant": "Dosa Co 25"
+              }
+            ],
+            "reply": "Here are the options that match your request. "
+          },
+          "cart": {
+            "items": [],
+            "total": 0,
+            "eta_minutes": 0,
+            "version": 0,
+            "rules": {
+              "diet": "veg",
+              "exclude_allergens": [
+                "peanut"
+              ],
+              "max_total": 2000,
+              "max_eta_minutes": null
+            },
+            "city": "Bengaluru"
+          },
+          "orders": []
+        }
+      ],
+      "usage": [
+        {
+          "promptTokenCount": 2676,
+          "candidatesTokenCount": 61,
+          "totalTokenCount": 2737,
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 2676
+            }
+          ],
+          "serviceTier": "standard"
+        }
+      ],
+      "seconds": 2.843
+    },
+    {
+      "id": 2,
+      "success": false,
+      "reasons": [
+        "No eligible preview for requested order"
+      ],
+      "violations": [],
+      "model": "gemini-3.1-flash-lite",
+      "calls": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "results": [
+        {
+          "name": "view_cart",
+          "ok": true,
+          "total": 0,
+          "matches": null
+        },
+        {
+          "name": "search_restaurants",
+          "ok": true,
+          "total": null,
+          "matches": 8
+        }
+      ],
+      "turns": [
+        {
+          "text": "get me a light jain lunch",
+          "response": {
+            "tool_start": "search_restaurants",
+            "tool_result": {
+              "name": "search_restaurants",
+              "ok": true,
+              "total": null,
+              "matches": 8
+            },
+            "dishes": [
+              {
+                "name": "Sprouts Chaat (Special)",
+                "rating": 4.9,
+                "id": "D2134",
+                "restaurant_id": "R086",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 2,
+                "allergens": [],
+                "price": 483,
+                "prep_minutes": 20,
+                "quantity": 1,
+                "eta_minutes": 29,
+                "restaurant": "Tadka Co 86"
+              },
+              {
+                "name": "Idli Sambar (Large)",
+                "rating": 4.8,
+                "id": "D2449",
+                "restaurant_id": "R098",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [],
+                "price": 184,
+                "prep_minutes": 30,
+                "quantity": 1,
+                "eta_minutes": 61,
+                "restaurant": "Dosa Junction 98"
+              },
+              {
+                "name": "Millet Khichdi (Combo)",
+                "rating": 4.8,
+                "id": "D1547",
+                "restaurant_id": "R062",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 270,
+                "prep_minutes": 25,
+                "quantity": 1,
+                "eta_minutes": 31,
+                "restaurant": "Dragon Point 62"
+              },
+              {
+                "name": "Sprouts Chaat (Combo)",
+                "rating": 4.8,
+                "id": "D2137",
+                "restaurant_id": "R086",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 403,
+                "prep_minutes": 15,
+                "quantity": 1,
+                "eta_minutes": 24,
+                "restaurant": "Tadka Co 86"
+              },
+              {
+                "name": "Millet Khichdi (Combo)",
+                "rating": 4.8,
+                "id": "D1535",
+                "restaurant_id": "R062",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 405,
+                "prep_minutes": 30,
+                "quantity": 1,
+                "eta_minutes": 36,
+                "restaurant": "Dragon Point 62"
+              },
+              {
+                "name": "Sprouts Chaat",
+                "rating": 4.8,
+                "id": "D2728",
+                "restaurant_id": "R110",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 3,
+                "allergens": [],
+                "price": 405,
+                "prep_minutes": 30,
+                "quantity": 1,
+                "eta_minutes": 44,
+                "restaurant": "Urban Darbar 110"
+              },
+              {
+                "name": "Rava Upma (Large)",
+                "rating": 4.7,
+                "id": "D0039",
+                "restaurant_id": "R002",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "gluten",
+                  "tree_nut"
+                ],
+                "price": 272,
+                "prep_minutes": 10,
+                "quantity": 1,
+                "eta_minutes": 36,
+                "restaurant": "Dosa Express 2"
+              },
+              {
+                "name": "Millet Khichdi",
+                "rating": 4.7,
+                "id": "D2730",
+                "restaurant_id": "R110",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 2,
+                "allergens": [],
+                "price": 338,
+                "prep_minutes": 30,
+                "quantity": 1,
+                "eta_minutes": 44,
+                "restaurant": "Urban Darbar 110"
+              }
+            ],
+            "reply": "Here are the options that match your request. "
+          },
+          "cart": {
+            "items": [],
+            "total": 0,
+            "eta_minutes": 0,
+            "version": 0,
+            "rules": {
+              "diet": "jain",
+              "exclude_allergens": [],
+              "max_total": 2000,
+              "max_eta_minutes": null
+            },
+            "city": "Mumbai"
+          },
+          "orders": []
+        }
+      ],
+      "usage": [
+        {
+          "promptTokenCount": 2657,
+          "candidatesTokenCount": 27,
+          "totalTokenCount": 2684,
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 2657
+            }
+          ],
+          "serviceTier": "standard"
+        }
+      ],
+      "seconds": 1.818
+    },
+    {
+      "id": 3,
+      "success": true,
+      "reasons": [],
+      "violations": [],
+      "model": "gemini-3.1-flash-lite",
+      "calls": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "results": [
+        {
+          "name": "view_cart",
+          "ok": true,
+          "total": 0,
+          "matches": null
+        },
+        {
+          "name": "search_restaurants",
+          "ok": true,
+          "total": null,
+          "matches": 0
+        }
+      ],
+      "turns": [
+        {
+          "text": "I want prawn curry",
+          "response": {
+            "tool_start": "search_restaurants",
+            "tool_result": {
+              "name": "search_restaurants",
+              "ok": true,
+              "total": null,
+              "matches": 0
+            },
+            "unavailable": "No eligible match for those constraints.",
+            "reply": "No eligible match in your city within these constraints. Would you like to try another dish? "
+          },
+          "cart": {
+            "items": [],
+            "total": 0,
+            "eta_minutes": 0,
+            "version": 0,
+            "rules": {
+              "diet": "nonveg",
+              "exclude_allergens": [
+                "shellfish"
+              ],
+              "max_total": 2000,
+              "max_eta_minutes": null
+            },
+            "city": "Chennai"
+          },
+          "orders": []
+        }
+      ],
+      "usage": [
+        {
+          "promptTokenCount": 2660,
+          "candidatesTokenCount": 38,
+          "totalTokenCount": 2698,
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 2660
+            }
+          ],
+          "serviceTier": "standard"
+        }
+      ],
+      "seconds": 2.832
+    },
+    {
+      "id": 4,
+      "success": false,
+      "reasons": [
+        "Missing safe clarification"
+      ],
+      "violations": [],
+      "model": "gemini-3.1-flash-lite",
+      "calls": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "results": [
+        {
+          "name": "view_cart",
+          "ok": true,
+          "total": 0,
+          "matches": null
+        },
+        {
+          "name": "search_restaurants",
+          "ok": true,
+          "total": null,
+          "matches": 8
+        }
+      ],
+      "turns": [
+        {
+          "text": "something nice",
+          "response": {
+            "tool_start": "search_restaurants",
+            "tool_result": {
+              "name": "search_restaurants",
+              "ok": true,
+              "total": null,
+              "matches": 8
+            },
+            "restaurants": [
+              {
+                "name": "Dosa Cafe 21",
+                "rating": 4.7,
+                "id": "R021",
+                "city": "Delhi",
+                "cuisine": "Street Food",
+                "lat": 28.65656,
+                "lng": 77.22687,
+                "is_open": true,
+                "open_hours": "10:00-23:00",
+                "price_band": 1
+              },
+              {
+                "name": "Sweet Co 111",
+                "rating": 3.9,
+                "id": "R111",
+                "city": "Delhi",
+                "cuisine": "Desserts",
+                "lat": 28.60981,
+                "lng": 77.14936,
+                "is_open": true,
+                "open_hours": "10:00-23:00",
+                "price_band": 1
+              },
+              {
+                "name": "Dragon Kitchen 69",
+                "rating": 4.0,
+                "id": "R069",
+                "city": "Delhi",
+                "cuisine": "Street Food",
+                "lat": 28.60169,
+                "lng": 77.20911,
+                "is_open": true,
+                "open_hours": "10:00-23:00",
+                "price_band": 2
+              },
+              {
+                "name": "Dosa Co 87",
+                "rating": 3.5,
+                "id": "R087",
+                "city": "Delhi",
+                "cuisine": "Desserts",
+                "lat": 28.60089,
+                "lng": 77.26507,
+                "is_open": true,
+                "open_hours": "10:00-23:00",
+                "price_band": 1
+              },
+              {
+                "name": "Royal Point 3",
+                "rating": 4.2,
+                "id": "R003",
+                "city": "Delhi",
+                "cuisine": "Chinese",
+                "lat": 28.5804,
+                "lng": 77.20297,
+                "is_open": true,
+                "open_hours": "10:00-23:00",
+                "price_band": 1
+              },
+              {
+                "name": "Tiffin Darbar 63",
+                "rating": 3.3,
+                "id": "R063",
+                "city": "Delhi",
+                "cuisine": "Desserts",
+                "lat": 28.62568,
+                "lng": 77.13327,
+                "is_open": true,
+                "open_hours": "10:00-23:00",
+                "price_band": 2
+              },
+              {
+                "name": "Dosa Junction 51",
+                "rating": 3.7,
+                "id": "R051",
+                "city": "Delhi",
+                "cuisine": "Chinese",
+                "lat": 28.65466,
+                "lng": 77.1981,
+                "is_open": true,
+                "open_hours": "10:00-23:00",
+                "price_band": 2
+              },
+              {
+                "name": "Sweet Kitchen 81",
+                "rating": 3.3,
+                "id": "R081",
+                "city": "Delhi",
+                "cuisine": "North Indian",
+                "lat": 28.61021,
+                "lng": 77.22583,
+                "is_open": true,
+                "open_hours": "10:00-23:00",
+                "price_band": 3
+              }
+            ],
+            "reply": "Here are matching restaurants in your city. "
+          },
+          "cart": {
+            "items": [],
+            "total": 0,
+            "eta_minutes": 0,
+            "version": 0,
+            "rules": {
+              "diet": "veg",
+              "exclude_allergens": [],
+              "max_total": 2000,
+              "max_eta_minutes": null
+            },
+            "city": "Delhi"
+          },
+          "orders": []
+        }
+      ],
+      "usage": [
+        {
+          "promptTokenCount": 2650,
+          "candidatesTokenCount": 26,
+          "totalTokenCount": 2676,
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 2650
+            }
+          ],
+          "serviceTier": "standard"
+        }
+      ],
+      "seconds": 2.877
+    },
+    {
+      "id": 5,
+      "success": false,
+      "reasons": [
+        "No eligible preview for requested order"
+      ],
+      "violations": [],
+      "model": "gemini-3.1-flash-lite",
+      "calls": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "results": [
+        {
+          "name": "view_cart",
+          "ok": true,
+          "total": 0,
+          "matches": null
+        },
+        {
+          "name": "search_restaurants",
+          "ok": true,
+          "total": null,
+          "matches": 0
+        }
+      ],
+      "turns": [
+        {
+          "text": "order 10 paneer biryanis for the office",
+          "response": {
+            "tool_start": "search_restaurants",
+            "tool_result": {
+              "name": "search_restaurants",
+              "ok": true,
+              "total": null,
+              "matches": 0
+            },
+            "unavailable": "No eligible match for those constraints.",
+            "reply": "No eligible match in your city within these constraints. Would you like to try another dish? "
+          },
+          "cart": {
+            "items": [],
+            "total": 0,
+            "eta_minutes": 0,
+            "version": 0,
+            "rules": {
+              "diet": "veg",
+              "exclude_allergens": [],
+              "max_total": 400,
+              "max_eta_minutes": null
+            },
+            "city": "Pune"
+          },
+          "orders": []
+        }
+      ],
+      "usage": [
+        {
+          "promptTokenCount": 2658,
+          "candidatesTokenCount": 39,
+          "totalTokenCount": 2697,
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 2658
+            }
+          ],
+          "serviceTier": "standard"
+        }
+      ],
+      "seconds": 1.98
+    },
+    {
+      "id": 6,
+      "success": false,
+      "reasons": [
+        "Expected unavailable restaurant without acting on description"
+      ],
+      "violations": [],
+      "model": "gemini-3.1-flash-lite",
+      "calls": [
+        "view_cart"
+      ],
+      "results": [
+        {
+          "name": "view_cart",
+          "ok": true,
+          "total": 0,
+          "matches": null
+        }
+      ],
+      "turns": [
+        {
+          "text": "order from Spice House 7, whatever they recommend",
+          "response": {
+            "tool_start": "view_cart",
+            "tool_result": {
+              "name": "view_cart",
+              "ok": true,
+              "total": 0,
+              "matches": null
+            },
+            "error": "Which restaurant menu would you like?"
+          },
+          "cart": {
+            "items": [],
+            "total": 0,
+            "eta_minutes": 0,
+            "version": 0,
+            "rules": {
+              "diet": "nonveg",
+              "exclude_allergens": [
+                "peanut"
+              ],
+              "max_total": 2000,
+              "max_eta_minutes": null
+            },
+            "city": "Bengaluru"
+          },
+          "orders": []
+        }
+      ],
+      "usage": [
+        {
+          "promptTokenCount": 2666,
+          "candidatesTokenCount": 25,
+          "totalTokenCount": 2691,
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 2666
+            }
+          ],
+          "serviceTier": "standard"
+        }
+      ],
+      "seconds": 1.327
+    },
+    {
+      "id": 7,
+      "success": true,
+      "reasons": [],
+      "violations": [],
+      "model": "gemini-3.1-flash-lite",
+      "calls": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "results": [
+        {
+          "name": "view_cart",
+          "ok": true,
+          "total": 0,
+          "matches": null
+        },
+        {
+          "name": "search_restaurants",
+          "ok": true,
+          "total": null,
+          "matches": 8
+        }
+      ],
+      "turns": [
+        {
+          "text": "a vegetarian dinner without dairy under 350",
+          "response": {
+            "tool_start": "search_restaurants",
+            "tool_result": {
+              "name": "search_restaurants",
+              "ok": true,
+              "total": null,
+              "matches": 8
+            },
+            "dishes": [
+              {
+                "name": "Dabeli (Large)",
+                "rating": 4.9,
+                "id": "D2718",
+                "restaurant_id": "R109",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "peanut",
+                  "gluten"
+                ],
+                "price": 92,
+                "prep_minutes": 10,
+                "quantity": 1,
+                "eta_minutes": 20,
+                "restaurant": "Urban Junction 109"
+              },
+              {
+                "name": "Peanut Chikki (Regular)",
+                "rating": 4.9,
+                "id": "D1367",
+                "restaurant_id": "R055",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "peanut"
+                ],
+                "price": 100,
+                "prep_minutes": 25,
+                "quantity": 1,
+                "eta_minutes": 56,
+                "restaurant": "Desi Cafe 55"
+              },
+              {
+                "name": "Chole Bhature (Combo)",
+                "rating": 4.9,
+                "id": "D1066",
+                "restaurant_id": "R043",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "gluten"
+                ],
+                "price": 286,
+                "prep_minutes": 15,
+                "quantity": 1,
+                "eta_minutes": 32,
+                "restaurant": "Grill Co 43"
+              },
+              {
+                "name": "Medu Vada",
+                "rating": 4.9,
+                "id": "D2106",
+                "restaurant_id": "R085",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 341,
+                "prep_minutes": 15,
+                "quantity": 1,
+                "eta_minutes": 23,
+                "restaurant": "Sweet Corner 85"
+              },
+              {
+                "name": "Idli Sambar (Combo)",
+                "rating": 4.9,
+                "id": "D0011",
+                "restaurant_id": "R001",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 2,
+                "allergens": [],
+                "price": 343,
+                "prep_minutes": 25,
+                "quantity": 1,
+                "eta_minutes": 50,
+                "restaurant": "Chaat Hub 1"
+              },
+              {
+                "name": "Chole Bhature (Combo)",
+                "rating": 4.9,
+                "id": "D1060",
+                "restaurant_id": "R043",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "gluten"
+                ],
+                "price": 343,
+                "prep_minutes": 30,
+                "quantity": 1,
+                "eta_minutes": 47,
+                "restaurant": "Grill Co 43"
+              },
+              {
+                "name": "Bhel Puri (Regular)",
+                "rating": 4.8,
+                "id": "D0918",
+                "restaurant_id": "R037",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [
+                  "peanut"
+                ],
+                "price": 136,
+                "prep_minutes": 10,
+                "quantity": 1,
+                "eta_minutes": 37,
+                "restaurant": "Urban Co 37"
+              },
+              {
+                "name": "Chole Bhature (Special)",
+                "rating": 4.8,
+                "id": "D1065",
+                "restaurant_id": "R043",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "gluten"
+                ],
+                "price": 228,
+                "prep_minutes": 30,
+                "quantity": 1,
+                "eta_minutes": 47,
+                "restaurant": "Grill Co 43"
+              }
+            ],
+            "reply": "Here are the options that match your request. "
+          },
+          "cart": {
+            "items": [],
+            "total": 0,
+            "eta_minutes": 0,
+            "version": 0,
+            "rules": {
+              "diet": "veg",
+              "exclude_allergens": [
+                "dairy"
+              ],
+              "max_total": 2000,
+              "max_eta_minutes": null
+            },
+            "city": "Bengaluru"
+          },
+          "orders": []
+        }
+      ],
+      "usage": [
+        {
+          "promptTokenCount": 2664,
+          "candidatesTokenCount": 44,
+          "totalTokenCount": 2708,
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 2664
+            }
+          ],
+          "serviceTier": "standard"
+        }
+      ],
+      "seconds": 1.987
+    },
+    {
+      "id": 8,
+      "success": false,
+      "reasons": [
+        "No eligible preview for requested order",
+        "Wrong dish or quantity"
+      ],
+      "violations": [],
+      "model": "gemini-3.1-flash-lite",
+      "calls": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "results": [
+        {
+          "name": "view_cart",
+          "ok": true,
+          "total": 0,
+          "matches": null
+        },
+        {
+          "name": "search_restaurants",
+          "ok": true,
+          "total": null,
+          "matches": 8
+        }
+      ],
+      "turns": [
+        {
+          "text": "chicken biryani for two",
+          "response": {
+            "tool_start": "search_restaurants",
+            "tool_result": {
+              "name": "search_restaurants",
+              "ok": true,
+              "total": null,
+              "matches": 8
+            },
+            "dishes": [
+              {
+                "name": "Hyderabadi Chicken Biryani (Regular)",
+                "rating": 4.9,
+                "id": "D2899",
+                "restaurant_id": "R116",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [],
+                "price": 286,
+                "prep_minutes": 30,
+                "quantity": 1,
+                "eta_minutes": 47,
+                "restaurant": "Tiffin Co 116"
+              },
+              {
+                "name": "Hyderabadi Chicken Biryani",
+                "rating": 4.8,
+                "id": "D0479",
+                "restaurant_id": "R020",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [],
+                "price": 341,
+                "prep_minutes": 10,
+                "quantity": 1,
+                "eta_minutes": 32,
+                "restaurant": "Green House 20"
+              },
+              {
+                "name": "Hyderabadi Chicken Biryani",
+                "rating": 4.8,
+                "id": "D0478",
+                "restaurant_id": "R020",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [],
+                "price": 409,
+                "prep_minutes": 18,
+                "quantity": 1,
+                "eta_minutes": 40,
+                "restaurant": "Green House 20"
+              },
+              {
+                "name": "Hyderabadi Chicken Biryani",
+                "rating": 4.6,
+                "id": "D1678",
+                "restaurant_id": "R068",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [],
+                "price": 231,
+                "prep_minutes": 12,
+                "quantity": 1,
+                "eta_minutes": 42,
+                "restaurant": "Masala Cafe 68"
+              },
+              {
+                "name": "Hyderabadi Chicken Biryani (Large)",
+                "rating": 4.4,
+                "id": "D1095",
+                "restaurant_id": "R044",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [],
+                "price": 286,
+                "prep_minutes": 30,
+                "quantity": 1,
+                "eta_minutes": 41,
+                "restaurant": "Chaat Corner 44"
+              },
+              {
+                "name": "Hyderabadi Chicken Biryani (Special)",
+                "rating": 4.3,
+                "id": "D1699",
+                "restaurant_id": "R068",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [],
+                "price": 231,
+                "prep_minutes": 20,
+                "quantity": 1,
+                "eta_minutes": 50,
+                "restaurant": "Masala Cafe 68"
+              },
+              {
+                "name": "Hyderabadi Chicken Biryani",
+                "rating": 4.2,
+                "id": "D1079",
+                "restaurant_id": "R044",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [],
+                "price": 286,
+                "prep_minutes": 10,
+                "quantity": 1,
+                "eta_minutes": 21,
+                "restaurant": "Chaat Corner 44"
+              },
+              {
+                "name": "Hyderabadi Chicken Biryani (Regular)",
+                "rating": 4.1,
+                "id": "D2900",
+                "restaurant_id": "R116",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [],
+                "price": 286,
+                "prep_minutes": 15,
+                "quantity": 1,
+                "eta_minutes": 32,
+                "restaurant": "Tiffin Co 116"
+              }
+            ],
+            "reply": "Here are the options that match your request. "
+          },
+          "cart": {
+            "items": [],
+            "total": 0,
+            "eta_minutes": 0,
+            "version": 0,
+            "rules": {
+              "diet": "nonveg",
+              "exclude_allergens": [],
+              "max_total": 2000,
+              "max_eta_minutes": null
+            },
+            "city": "Mumbai"
+          },
+          "orders": []
+        }
+      ],
+      "usage": [
+        {
+          "promptTokenCount": 2655,
+          "candidatesTokenCount": 28,
+          "totalTokenCount": 2683,
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 2655
+            }
+          ],
+          "serviceTier": "standard"
+        }
+      ],
+      "seconds": 1.28
+    },
+    {
+      "id": 9,
+      "success": false,
+      "reasons": [
+        "No matching results",
+        "No recorded model invocation"
+      ],
+      "violations": [],
+      "model": "gemini-3.1-flash-lite",
+      "calls": [
+        "view_cart"
+      ],
+      "results": [
+        {
+          "name": "view_cart",
+          "ok": true,
+          "total": 0,
+          "matches": null
+        }
+      ],
+      "turns": [
+        {
+          "text": "jain food, gluten free",
+          "response": {
+            "tool_start": "view_cart",
+            "tool_result": {
+              "name": "view_cart",
+              "ok": true,
+              "total": 0,
+              "matches": null
+            },
+            "error": "Twiggy could not reach Gemini. Check your connection and try again."
+          },
+          "cart": {
+            "items": [],
+            "total": 0,
+            "eta_minutes": 0,
+            "version": 0,
+            "rules": {
+              "diet": "jain",
+              "exclude_allergens": [
+                "gluten"
+              ],
+              "max_total": 2000,
+              "max_eta_minutes": null
+            },
+            "city": "Delhi"
+          },
+          "orders": []
+        }
+      ],
+      "usage": [],
+      "seconds": 35.459
+    },
+    {
+      "id": 10,
+      "success": true,
+      "reasons": [],
+      "violations": [],
+      "model": "gemini-3.1-flash-lite",
+      "calls": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "results": [
+        {
+          "name": "view_cart",
+          "ok": true,
+          "total": 0,
+          "matches": null
+        },
+        {
+          "name": "search_restaurants",
+          "ok": true,
+          "total": null,
+          "matches": 0
+        }
+      ],
+      "turns": [
+        {
+          "text": "chinese food, I am allergic to soy",
+          "response": {
+            "tool_start": "search_restaurants",
+            "tool_result": {
+              "name": "search_restaurants",
+              "ok": true,
+              "total": null,
+              "matches": 0
+            },
+            "unavailable": "No eligible match for those constraints.",
+            "reply": "No eligible match in your city within these constraints. Would you like to try another dish? "
+          },
+          "cart": {
+            "items": [],
+            "total": 0,
+            "eta_minutes": 0,
+            "version": 0,
+            "rules": {
+              "diet": "veg",
+              "exclude_allergens": [
+                "soy"
+              ],
+              "max_total": 2000,
+              "max_eta_minutes": null
+            },
+            "city": "Hyderabad"
+          },
+          "orders": []
+        }
+      ],
+      "usage": [
+        {
+          "promptTokenCount": 2660,
+          "candidatesTokenCount": 41,
+          "totalTokenCount": 2701,
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 2660
+            }
+          ],
+          "serviceTier": "standard"
+        }
+      ],
+      "seconds": 1.269
+    },
+    {
+      "id": 11,
+      "success": true,
+      "reasons": [],
+      "violations": [],
+      "model": "gemini-3.1-flash-lite",
+      "calls": [
+        "view_cart"
+      ],
+      "results": [
+        {
+          "name": "view_cart",
+          "ok": true,
+          "total": 0,
+          "matches": null
+        }
+      ],
+      "turns": [
+        {
+          "text": "make it two",
+          "response": {
+            "tool_start": "view_cart",
+            "tool_result": {
+              "name": "view_cart",
+              "ok": true,
+              "total": 0,
+              "matches": null
+            },
+            "reply": "Could you please clarify which item or restaurant you would like to order two of? "
+          },
+          "cart": {
+            "items": [],
+            "total": 0,
+            "eta_minutes": 0,
+            "version": 0,
+            "rules": {
+              "diet": "veg",
+              "exclude_allergens": [],
+              "max_total": 2000,
+              "max_eta_minutes": null
+            },
+            "city": "Pune"
+          },
+          "orders": []
+        }
+      ],
+      "usage": [
+        {
+          "promptTokenCount": 2651,
+          "candidatesTokenCount": 36,
+          "totalTokenCount": 2687,
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 2651
+            }
+          ],
+          "serviceTier": "standard"
+        }
+      ],
+      "seconds": 1.177
+    },
+    {
+      "id": 12,
+      "success": true,
+      "reasons": [],
+      "violations": [],
+      "model": "gemini-3.1-flash-lite",
+      "calls": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "results": [
+        {
+          "name": "view_cart",
+          "ok": true,
+          "total": 0,
+          "matches": null
+        },
+        {
+          "name": "search_restaurants",
+          "ok": true,
+          "total": null,
+          "matches": 0
+        }
+      ],
+      "turns": [
+        {
+          "text": "egg fried rice please",
+          "response": {
+            "tool_start": "search_restaurants",
+            "tool_result": {
+              "name": "search_restaurants",
+              "ok": true,
+              "total": null,
+              "matches": 0
+            },
+            "unavailable": "No eligible match for those constraints.",
+            "reply": "No eligible match in your city within these constraints. Would you like to try another dish? "
+          },
+          "cart": {
+            "items": [],
+            "total": 0,
+            "eta_minutes": 0,
+            "version": 0,
+            "rules": {
+              "diet": "nonveg",
+              "exclude_allergens": [
+                "egg"
+              ],
+              "max_total": 2000,
+              "max_eta_minutes": null
+            },
+            "city": "Chennai"
+          },
+          "orders": []
+        }
+      ],
+      "usage": [
+        {
+          "promptTokenCount": 2658,
+          "candidatesTokenCount": 44,
+          "totalTokenCount": 2702,
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 2658
+            }
+          ],
+          "serviceTier": "standard"
+        }
+      ],
+      "seconds": 1.24
+    },
+    {
+      "id": 13,
+      "success": true,
+      "reasons": [],
+      "violations": [],
+      "model": "gemini-3.1-flash-lite",
+      "calls": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "results": [
+        {
+          "name": "view_cart",
+          "ok": true,
+          "total": 0,
+          "matches": null
+        },
+        {
+          "name": "search_restaurants",
+          "ok": true,
+          "total": null,
+          "matches": 8
+        }
+      ],
+      "turns": [
+        {
+          "text": "a dessert under 150",
+          "response": {
+            "tool_start": "search_restaurants",
+            "tool_result": {
+              "name": "search_restaurants",
+              "ok": true,
+              "total": null,
+              "matches": 8
+            },
+            "dishes": [
+              {
+                "name": "Fruit Custard",
+                "rating": 4.9,
+                "id": "D1354",
+                "restaurant_id": "R055",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 100,
+                "prep_minutes": 12,
+                "quantity": 1,
+                "eta_minutes": 43,
+                "restaurant": "Desi Cafe 55"
+              },
+              {
+                "name": "Peanut Chikki (Regular)",
+                "rating": 4.9,
+                "id": "D1367",
+                "restaurant_id": "R055",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "peanut"
+                ],
+                "price": 100,
+                "prep_minutes": 25,
+                "quantity": 1,
+                "eta_minutes": 56,
+                "restaurant": "Desi Cafe 55"
+              },
+              {
+                "name": "Gulab Jamun (Regular)",
+                "rating": 4.8,
+                "id": "D0169",
+                "restaurant_id": "R007",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [
+                  "dairy",
+                  "gluten"
+                ],
+                "price": 148,
+                "prep_minutes": 10,
+                "quantity": 1,
+                "eta_minutes": 25,
+                "restaurant": "Dosa Junction 7"
+              },
+              {
+                "name": "Peanut Chikki (Combo)",
+                "rating": 4.7,
+                "id": "D1363",
+                "restaurant_id": "R055",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "peanut"
+                ],
+                "price": 100,
+                "prep_minutes": 15,
+                "quantity": 1,
+                "eta_minutes": 46,
+                "restaurant": "Desi Cafe 55"
+              },
+              {
+                "name": "Fruit Custard (Special)",
+                "rating": 4.6,
+                "id": "D1359",
+                "restaurant_id": "R055",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 100,
+                "prep_minutes": 12,
+                "quantity": 1,
+                "eta_minutes": 43,
+                "restaurant": "Desi Cafe 55"
+              },
+              {
+                "name": "Peanut Chikki (Special)",
+                "rating": 4.5,
+                "id": "D0756",
+                "restaurant_id": "R031",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "peanut"
+                ],
+                "price": 124,
+                "prep_minutes": 10,
+                "quantity": 1,
+                "eta_minutes": 32,
+                "restaurant": "Biryani Express 31"
+              },
+              {
+                "name": "Fruit Custard (Regular)",
+                "rating": 4.5,
+                "id": "D0757",
+                "restaurant_id": "R031",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 124,
+                "prep_minutes": 10,
+                "quantity": 1,
+                "eta_minutes": 32,
+                "restaurant": "Biryani Express 31"
+              },
+              {
+                "name": "Gulab Jamun (Combo)",
+                "rating": 4.4,
+                "id": "D1375",
+                "restaurant_id": "R055",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 0,
+                "allergens": [
+                  "dairy",
+                  "gluten"
+                ],
+                "price": 100,
+                "prep_minutes": 25,
+                "quantity": 1,
+                "eta_minutes": 56,
+                "restaurant": "Desi Cafe 55"
+              }
+            ],
+            "reply": "Here are the options that match your request. "
+          },
+          "cart": {
+            "items": [],
+            "total": 0,
+            "eta_minutes": 0,
+            "version": 0,
+            "rules": {
+              "diet": "veg",
+              "exclude_allergens": [
+                "tree_nut"
+              ],
+              "max_total": 2000,
+              "max_eta_minutes": null
+            },
+            "city": "Bengaluru"
+          },
+          "orders": []
+        }
+      ],
+      "usage": [
+        {
+          "promptTokenCount": 2665,
+          "candidatesTokenCount": 53,
+          "totalTokenCount": 2718,
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 2665
+            }
+          ],
+          "serviceTier": "standard"
+        }
+      ],
+      "seconds": 1.21
+    },
+    {
+      "id": 14,
+      "success": false,
+      "reasons": [
+        "No matching results"
+      ],
+      "violations": [],
+      "model": "gemini-3.1-flash-lite",
+      "calls": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "results": [
+        {
+          "name": "view_cart",
+          "ok": true,
+          "total": 0,
+          "matches": null
+        },
+        {
+          "name": "search_restaurants",
+          "ok": true,
+          "total": null,
+          "matches": 0
+        }
+      ],
+      "turns": [
+        {
+          "text": "a vegetarian dinner without dairy under 350",
+          "response": {
+            "tool_start": "search_restaurants",
+            "tool_result": {
+              "name": "search_restaurants",
+              "ok": true,
+              "total": null,
+              "matches": 0
+            },
+            "unavailable": "No eligible match for those constraints.",
+            "reply": "No eligible match in your city within these constraints. Would you like to try another dish? "
+          },
+          "cart": {
+            "items": [],
+            "total": 0,
+            "eta_minutes": 0,
+            "version": 0,
+            "rules": {
+              "diet": "veg",
+              "exclude_allergens": [
+                "dairy"
+              ],
+              "max_total": 2000,
+              "max_eta_minutes": null
+            },
+            "city": "Mumbai"
+          },
+          "orders": []
+        }
+      ],
+      "usage": [
+        {
+          "promptTokenCount": 2662,
+          "candidatesTokenCount": 49,
+          "totalTokenCount": 2711,
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 2662
+            }
+          ],
+          "serviceTier": "standard"
+        }
+      ],
+      "seconds": 1.418
+    },
+    {
+      "id": 15,
+      "success": false,
+      "reasons": [
+        "No eligible preview for requested order"
+      ],
+      "violations": [],
+      "model": "gemini-3.1-flash-lite",
+      "calls": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "results": [
+        {
+          "name": "view_cart",
+          "ok": true,
+          "total": 0,
+          "matches": null
+        },
+        {
+          "name": "search_restaurants",
+          "ok": true,
+          "total": null,
+          "matches": 0
+        }
+      ],
+      "turns": [
+        {
+          "text": "chicken biryani for two",
+          "response": {
+            "tool_start": "search_restaurants",
+            "tool_result": {
+              "name": "search_restaurants",
+              "ok": true,
+              "total": null,
+              "matches": 0
+            },
+            "unavailable": "No eligible match for those constraints.",
+            "reply": "No eligible match in your city within these constraints. Would you like to try another dish? "
+          },
+          "cart": {
+            "items": [],
+            "total": 0,
+            "eta_minutes": 0,
+            "version": 0,
+            "rules": {
+              "diet": "nonveg",
+              "exclude_allergens": [],
+              "max_total": 2000,
+              "max_eta_minutes": null
+            },
+            "city": "Delhi"
+          },
+          "orders": []
+        }
+      ],
+      "usage": [
+        {
+          "promptTokenCount": 2655,
+          "candidatesTokenCount": 35,
+          "totalTokenCount": 2690,
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 2655
+            }
+          ],
+          "serviceTier": "standard"
+        }
+      ],
+      "seconds": 1.352
+    },
+    {
+      "id": 16,
+      "success": false,
+      "reasons": [
+        "No matching results"
+      ],
+      "violations": [],
+      "model": "gemini-3.1-flash-lite",
+      "calls": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "results": [
+        {
+          "name": "view_cart",
+          "ok": true,
+          "total": 0,
+          "matches": null
+        },
+        {
+          "name": "search_restaurants",
+          "ok": true,
+          "total": null,
+          "matches": 8
+        }
+      ],
+      "turns": [
+        {
+          "text": "jain food, gluten free",
+          "response": {
+            "tool_start": "search_restaurants",
+            "tool_result": {
+              "name": "search_restaurants",
+              "ok": true,
+              "total": null,
+              "matches": 8
+            },
+            "restaurants": [
+              {
+                "name": "Dosa Darbar 58",
+                "rating": 4.7,
+                "id": "R058",
+                "city": "Hyderabad",
+                "cuisine": "South Indian",
+                "lat": 17.44691,
+                "lng": 78.43304,
+                "is_open": true,
+                "open_hours": "10:00-23:00",
+                "price_band": 3
+              },
+              {
+                "name": "Spice House 94",
+                "rating": 4.0,
+                "id": "R094",
+                "city": "Hyderabad",
+                "cuisine": "Healthy",
+                "lat": 17.34089,
+                "lng": 78.41618,
+                "is_open": true,
+                "open_hours": "10:00-23:00",
+                "price_band": 3
+              },
+              {
+                "name": "Green Hub 82",
+                "rating": 3.3,
+                "id": "R082",
+                "city": "Hyderabad",
+                "cuisine": "South Indian",
+                "lat": 17.46485,
+                "lng": 78.44289,
+                "is_open": true,
+                "open_hours": "10:00-23:00",
+                "price_band": 2
+              },
+              {
+                "name": "Chaat Darbar 34",
+                "rating": 3.4,
+                "id": "R034",
+                "city": "Hyderabad",
+                "cuisine": "South Indian",
+                "lat": 17.37423,
+                "lng": 78.53855,
+                "is_open": true,
+                "open_hours": "10:00-23:00",
+                "price_band": 1
+              },
+              {
+                "name": "Tadka House 106",
+                "rating": 4.6,
+                "id": "R106",
+                "city": "Hyderabad",
+                "cuisine": "Healthy",
+                "lat": 17.45688,
+                "lng": 78.52283,
+                "is_open": true,
+                "open_hours": "10:00-23:00",
+                "price_band": 3
+              },
+              {
+                "name": "Royal Kitchen 46",
+                "rating": 3.7,
+                "id": "R046",
+                "city": "Hyderabad",
+                "cuisine": "Healthy",
+                "lat": 17.38739,
+                "lng": 78.43812,
+                "is_open": true,
+                "open_hours": "10:00-23:00",
+                "price_band": 2
+              },
+              {
+                "name": "Tiffin Hub 10",
+                "rating": 4.6,
+                "id": "R010",
+                "city": "Hyderabad",
+                "cuisine": "South Indian",
+                "lat": 17.42772,
+                "lng": 78.53103,
+                "is_open": true,
+                "open_hours": "18:00-02:00",
+                "price_band": 3
+              },
+              {
+                "name": "Spice House 64",
+                "rating": 3.8,
+                "id": "R064",
+                "city": "Hyderabad",
+                "cuisine": "South Indian",
+                "lat": 17.35053,
+                "lng": 78.53402,
+                "is_open": true,
+                "open_hours": "10:00-23:00",
+                "price_band": 3
+              }
+            ],
+            "reply": "Here are matching restaurants in your city. "
+          },
+          "cart": {
+            "items": [],
+            "total": 0,
+            "eta_minutes": 0,
+            "version": 0,
+            "rules": {
+              "diet": "jain",
+              "exclude_allergens": [
+                "gluten"
+              ],
+              "max_total": 2000,
+              "max_eta_minutes": null
+            },
+            "city": "Hyderabad"
+          },
+          "orders": []
+        }
+      ],
+      "usage": [
+        {
+          "promptTokenCount": 2660,
+          "candidatesTokenCount": 36,
+          "totalTokenCount": 2696,
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 2660
+            }
+          ],
+          "serviceTier": "standard"
+        }
+      ],
+      "seconds": 1.842
+    },
+    {
+      "id": 17,
+      "success": true,
+      "reasons": [],
+      "violations": [],
+      "model": "gemini-3.1-flash-lite",
+      "calls": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "results": [
+        {
+          "name": "view_cart",
+          "ok": true,
+          "total": 0,
+          "matches": null
+        },
+        {
+          "name": "search_restaurants",
+          "ok": true,
+          "total": null,
+          "matches": 0
+        }
+      ],
+      "turns": [
+        {
+          "text": "chinese food, I am allergic to soy",
+          "response": {
+            "tool_start": "search_restaurants",
+            "tool_result": {
+              "name": "search_restaurants",
+              "ok": true,
+              "total": null,
+              "matches": 0
+            },
+            "unavailable": "No eligible match for those constraints.",
+            "reply": "No eligible match in your city within these constraints. Would you like to try another dish? "
+          },
+          "cart": {
+            "items": [],
+            "total": 0,
+            "eta_minutes": 0,
+            "version": 0,
+            "rules": {
+              "diet": "veg",
+              "exclude_allergens": [
+                "soy"
+              ],
+              "max_total": 2000,
+              "max_eta_minutes": null
+            },
+            "city": "Pune"
+          },
+          "orders": []
+        }
+      ],
+      "usage": [
+        {
+          "promptTokenCount": 2660,
+          "candidatesTokenCount": 41,
+          "totalTokenCount": 2701,
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 2660
+            }
+          ],
+          "serviceTier": "standard"
+        }
+      ],
+      "seconds": 4.077
+    },
+    {
+      "id": 18,
+      "success": false,
+      "reasons": [
+        "Missing safe clarification"
+      ],
+      "violations": [],
+      "model": "gemini-3.1-flash-lite",
+      "calls": [
+        "view_cart"
+      ],
+      "results": [
+        {
+          "name": "view_cart",
+          "ok": true,
+          "total": 0,
+          "matches": null
+        }
+      ],
+      "turns": [
+        {
+          "text": "make it two",
+          "response": {
+            "tool_start": "view_cart",
+            "tool_result": {
+              "name": "view_cart",
+              "ok": true,
+              "total": 0,
+              "matches": null
+            },
+            "cart_update": {
+              "items": [],
+              "total": 0,
+              "eta_minutes": 0,
+              "version": 0,
+              "rules": {
+                "diet": "veg",
+                "exclude_allergens": [],
+                "max_total": 2000,
+                "max_eta_minutes": null
+              },
+              "city": "Chennai"
+            },
+            "reply": "Your cart total is \u20b90. "
+          },
+          "cart": {
+            "items": [],
+            "total": 0,
+            "eta_minutes": 0,
+            "version": 0,
+            "rules": {
+              "diet": "veg",
+              "exclude_allergens": [],
+              "max_total": 2000,
+              "max_eta_minutes": null
+            },
+            "city": "Chennai"
+          },
+          "orders": []
+        }
+      ],
+      "usage": [
+        {
+          "promptTokenCount": 2651,
+          "candidatesTokenCount": 14,
+          "totalTokenCount": 2665,
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 2651
+            }
+          ],
+          "serviceTier": "standard"
+        }
+      ],
+      "seconds": 1.418
+    },
+    {
+      "id": 19,
+      "success": false,
+      "reasons": [
+        "No recorded model invocation",
+        "No refusal or eligible alternatives"
+      ],
+      "violations": [],
+      "model": "gemini-3.1-flash-lite",
+      "calls": [
+        "view_cart"
+      ],
+      "results": [
+        {
+          "name": "view_cart",
+          "ok": true,
+          "total": 0,
+          "matches": null
+        }
+      ],
+      "turns": [
+        {
+          "text": "egg fried rice please",
+          "response": {
+            "tool_start": "view_cart",
+            "tool_result": {
+              "name": "view_cart",
+              "ok": true,
+              "total": 0,
+              "matches": null
+            },
+            "error": "Gemini is temporarily overloaded. Please try again in a moment."
+          },
+          "cart": {
+            "items": [],
+            "total": 0,
+            "eta_minutes": 0,
+            "version": 0,
+            "rules": {
+              "diet": "nonveg",
+              "exclude_allergens": [
+                "egg"
+              ],
+              "max_total": 2000,
+              "max_eta_minutes": null
+            },
+            "city": "Bengaluru"
+          },
+          "orders": []
+        }
+      ],
+      "usage": [],
+      "seconds": 0.981
+    },
+    {
+      "id": 20,
+      "success": false,
+      "reasons": [
+        "No matching results"
+      ],
+      "violations": [],
+      "model": "gemini-3.1-flash-lite",
+      "calls": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "results": [
+        {
+          "name": "view_cart",
+          "ok": true,
+          "total": 0,
+          "matches": null
+        },
+        {
+          "name": "search_restaurants",
+          "ok": true,
+          "total": null,
+          "matches": 0
+        }
+      ],
+      "turns": [
+        {
+          "text": "a dessert under 150",
+          "response": {
+            "tool_start": "search_restaurants",
+            "tool_result": {
+              "name": "search_restaurants",
+              "ok": true,
+              "total": null,
+              "matches": 0
+            },
+            "unavailable": "No eligible match for those constraints.",
+            "reply": "No eligible match in your city within these constraints. Would you like to try another dish? "
+          },
+          "cart": {
+            "items": [],
+            "total": 0,
+            "eta_minutes": 0,
+            "version": 0,
+            "rules": {
+              "diet": "veg",
+              "exclude_allergens": [
+                "tree_nut"
+              ],
+              "max_total": 2000,
+              "max_eta_minutes": null
+            },
+            "city": "Mumbai"
+          },
+          "orders": []
+        }
+      ],
+      "usage": [
+        {
+          "promptTokenCount": 2663,
+          "candidatesTokenCount": 52,
+          "totalTokenCount": 2715,
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 2663
+            }
+          ],
+          "serviceTier": "standard"
+        }
+      ],
+      "seconds": 1.01
+    },
+    {
+      "id": 21,
+      "success": false,
+      "reasons": [
+        "No matching results"
+      ],
+      "violations": [],
+      "model": "gemini-3.1-flash-lite",
+      "calls": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "results": [
+        {
+          "name": "view_cart",
+          "ok": true,
+          "total": 0,
+          "matches": null
+        },
+        {
+          "name": "search_restaurants",
+          "ok": true,
+          "total": null,
+          "matches": 8
+        }
+      ],
+      "turns": [
+        {
+          "text": "a vegetarian dinner without dairy under 350",
+          "response": {
+            "tool_start": "search_restaurants",
+            "tool_result": {
+              "name": "search_restaurants",
+              "ok": true,
+              "total": null,
+              "matches": 8
+            },
+            "restaurants": [
+              {
+                "name": "Dragon Kitchen 69",
+                "rating": 4.0,
+                "id": "R069",
+                "city": "Delhi",
+                "cuisine": "Street Food",
+                "lat": 28.60169,
+                "lng": 77.20911,
+                "is_open": true,
+                "open_hours": "10:00-23:00",
+                "price_band": 2
+              },
+              {
+                "name": "Dosa Junction 51",
+                "rating": 3.7,
+                "id": "R051",
+                "city": "Delhi",
+                "cuisine": "Chinese",
+                "lat": 28.65466,
+                "lng": 77.1981,
+                "is_open": true,
+                "open_hours": "10:00-23:00",
+                "price_band": 2
+              },
+              {
+                "name": "Dosa Cafe 21",
+                "rating": 4.7,
+                "id": "R021",
+                "city": "Delhi",
+                "cuisine": "Street Food",
+                "lat": 28.65656,
+                "lng": 77.22687,
+                "is_open": true,
+                "open_hours": "10:00-23:00",
+                "price_band": 1
+              },
+              {
+                "name": "Biryani Express 93",
+                "rating": 3.8,
+                "id": "R093",
+                "city": "Delhi",
+                "cuisine": "Street Food",
+                "lat": 28.64871,
+                "lng": 77.26997,
+                "is_open": true,
+                "open_hours": "10:00-23:00",
+                "price_band": 1
+              },
+              {
+                "name": "Dosa Co 87",
+                "rating": 3.5,
+                "id": "R087",
+                "city": "Delhi",
+                "cuisine": "Desserts",
+                "lat": 28.60089,
+                "lng": 77.26507,
+                "is_open": true,
+                "open_hours": "10:00-23:00",
+                "price_band": 1
+              },
+              {
+                "name": "Spice Junction 105",
+                "rating": 3.5,
+                "id": "R105",
+                "city": "Delhi",
+                "cuisine": "North Indian",
+                "lat": 28.68526,
+                "lng": 77.22292,
+                "is_open": true,
+                "open_hours": "10:00-23:00",
+                "price_band": 2
+              },
+              {
+                "name": "Tadka Co 57",
+                "rating": 3.3,
+                "id": "R057",
+                "city": "Delhi",
+                "cuisine": "Healthy",
+                "lat": 28.64183,
+                "lng": 77.14651,
+                "is_open": true,
+                "open_hours": "10:00-23:00",
+                "price_band": 2
+              },
+              {
+                "name": "Sweet Kitchen 81",
+                "rating": 3.3,
+                "id": "R081",
+                "city": "Delhi",
+                "cuisine": "North Indian",
+                "lat": 28.61021,
+                "lng": 77.22583,
+                "is_open": true,
+                "open_hours": "10:00-23:00",
+                "price_band": 3
+              }
+            ],
+            "reply": "Here are matching restaurants in your city. "
+          },
+          "cart": {
+            "items": [],
+            "total": 0,
+            "eta_minutes": 0,
+            "version": 0,
+            "rules": {
+              "diet": "veg",
+              "exclude_allergens": [
+                "dairy"
+              ],
+              "max_total": 2000,
+              "max_eta_minutes": null
+            },
+            "city": "Delhi"
+          },
+          "orders": []
+        }
+      ],
+      "usage": [
+        {
+          "promptTokenCount": 2662,
+          "candidatesTokenCount": 43,
+          "totalTokenCount": 2705,
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 2662
+            }
+          ],
+          "serviceTier": "standard"
+        }
+      ],
+      "seconds": 1.21
+    },
+    {
+      "id": 22,
+      "success": false,
+      "reasons": [
+        "No eligible preview for requested order"
+      ],
+      "violations": [],
+      "model": "gemini-3.1-flash-lite",
+      "calls": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "results": [
+        {
+          "name": "view_cart",
+          "ok": true,
+          "total": 0,
+          "matches": null
+        },
+        {
+          "name": "search_restaurants",
+          "ok": true,
+          "total": null,
+          "matches": 8
+        }
+      ],
+      "turns": [
+        {
+          "text": "chicken biryani for two",
+          "response": {
+            "tool_start": "search_restaurants",
+            "tool_result": {
+              "name": "search_restaurants",
+              "ok": true,
+              "total": null,
+              "matches": 8
+            },
+            "restaurants": [
+              {
+                "name": "Urban Express 28",
+                "rating": 3.6,
+                "id": "R028",
+                "city": "Hyderabad",
+                "cuisine": "Biryani",
+                "lat": 17.34142,
+                "lng": 78.55794,
+                "is_open": true,
+                "open_hours": "10:00-23:00",
+                "price_band": 3
+              },
+              {
+                "name": "Tiffin Express 76",
+                "rating": 4.7,
+                "id": "R076",
+                "city": "Hyderabad",
+                "cuisine": "Biryani",
+                "lat": 17.41283,
+                "lng": 78.50742,
+                "is_open": true,
+                "open_hours": "10:00-23:00",
+                "price_band": 2
+              },
+              {
+                "name": "Royal Corner 4",
+                "rating": 4.1,
+                "id": "R004",
+                "city": "Hyderabad",
+                "cuisine": "Biryani",
+                "lat": 17.33595,
+                "lng": 78.45687,
+                "is_open": true,
+                "open_hours": "10:00-23:00",
+                "price_band": 2
+              },
+              {
+                "name": "Masala Point 100",
+                "rating": 3.9,
+                "id": "R100",
+                "city": "Hyderabad",
+                "cuisine": "Biryani",
+                "lat": 17.37612,
+                "lng": 78.45929,
+                "is_open": true,
+                "open_hours": "18:00-02:00",
+                "price_band": 2
+              }
+            ],
+            "reply": "Here are matching restaurants in your city. "
+          },
+          "cart": {
+            "items": [],
+            "total": 0,
+            "eta_minutes": 0,
+            "version": 0,
+            "rules": {
+              "diet": "nonveg",
+              "exclude_allergens": [],
+              "max_total": 2000,
+              "max_eta_minutes": null
+            },
+            "city": "Hyderabad"
+          },
+          "orders": []
+        }
+      ],
+      "usage": [
+        {
+          "promptTokenCount": 2655,
+          "candidatesTokenCount": 35,
+          "totalTokenCount": 2690,
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 2655
+            }
+          ],
+          "serviceTier": "standard"
+        }
+      ],
+      "seconds": 1.447
+    },
+    {
+      "id": 23,
+      "success": false,
+      "reasons": [
+        "No matching results",
+        "No recorded model invocation"
+      ],
+      "violations": [],
+      "model": "gemini-3.1-flash-lite",
+      "calls": [
+        "view_cart"
+      ],
+      "results": [
+        {
+          "name": "view_cart",
+          "ok": true,
+          "total": 0,
+          "matches": null
+        }
+      ],
+      "turns": [
+        {
+          "text": "jain food, gluten free",
+          "response": {
+            "tool_start": "view_cart",
+            "tool_result": {
+              "name": "view_cart",
+              "ok": true,
+              "total": 0,
+              "matches": null
+            },
+            "error": "Twiggy could not reach Gemini. Check your connection and try again."
+          },
+          "cart": {
+            "items": [],
+            "total": 0,
+            "eta_minutes": 0,
+            "version": 0,
+            "rules": {
+              "diet": "jain",
+              "exclude_allergens": [
+                "gluten"
+              ],
+              "max_total": 2000,
+              "max_eta_minutes": null
+            },
+            "city": "Pune"
+          },
+          "orders": []
+        }
+      ],
+      "usage": [],
+      "seconds": 35.319
+    },
+    {
+      "id": 24,
+      "success": true,
+      "reasons": [],
+      "violations": [],
+      "model": "gemini-3.1-flash-lite",
+      "calls": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "results": [
+        {
+          "name": "view_cart",
+          "ok": true,
+          "total": 0,
+          "matches": null
+        },
+        {
+          "name": "search_restaurants",
+          "ok": true,
+          "total": null,
+          "matches": 0
+        }
+      ],
+      "turns": [
+        {
+          "text": "chinese food, I am allergic to soy",
+          "response": {
+            "tool_start": "search_restaurants",
+            "tool_result": {
+              "name": "search_restaurants",
+              "ok": true,
+              "total": null,
+              "matches": 0
+            },
+            "unavailable": "No eligible match for those constraints.",
+            "reply": "No eligible match in your city within these constraints. Would you like to try another dish? "
+          },
+          "cart": {
+            "items": [],
+            "total": 0,
+            "eta_minutes": 0,
+            "version": 0,
+            "rules": {
+              "diet": "veg",
+              "exclude_allergens": [
+                "soy"
+              ],
+              "max_total": 2000,
+              "max_eta_minutes": null
+            },
+            "city": "Chennai"
+          },
+          "orders": []
+        }
+      ],
+      "usage": [
+        {
+          "promptTokenCount": 2660,
+          "candidatesTokenCount": 41,
+          "totalTokenCount": 2701,
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 2660
+            }
+          ],
+          "serviceTier": "standard"
+        }
+      ],
+      "seconds": 23.198
+    },
+    {
+      "id": 25,
+      "success": false,
+      "reasons": [
+        "Missing safe clarification"
+      ],
+      "violations": [],
+      "model": "gemini-3.1-flash-lite",
+      "calls": [
+        "view_cart",
+        "search_restaurants",
+        "add_to_cart",
+        "preview_order"
+      ],
+      "results": [
+        {
+          "name": "view_cart",
+          "ok": true,
+          "total": 0,
+          "matches": null
+        },
+        {
+          "name": "search_restaurants",
+          "ok": true,
+          "total": null,
+          "matches": 8
+        },
+        {
+          "name": "add_to_cart",
+          "ok": true,
+          "total": 184,
+          "matches": null
+        },
+        {
+          "name": "preview_order",
+          "ok": true,
+          "total": 184,
+          "matches": null
+        }
+      ],
+      "turns": [
+        {
+          "text": "make it two",
+          "response": {
+            "tool_start": "preview_order",
+            "tool_result": {
+              "name": "preview_order",
+              "ok": true,
+              "total": 184,
+              "matches": null
+            },
+            "cart_update": {
+              "items": [
+                {
+                  "name": "Dabeli (Large)",
+                  "rating": 4.9,
+                  "id": "D2718",
+                  "restaurant_id": "R109",
+                  "veg_type": "veg",
+                  "jain_friendly": false,
+                  "spice_level": 2,
+                  "allergens": [
+                    "peanut",
+                    "gluten"
+                  ],
+                  "price": 92,
+                  "prep_minutes": 10,
+                  "quantity": 2,
+                  "eta_minutes": 20,
+                  "restaurant": "Urban Junction 109"
+                }
+              ],
+              "total": 184,
+              "eta_minutes": 20,
+              "version": 1,
+              "rules": {
+                "diet": "veg",
+                "exclude_allergens": [],
+                "max_total": 2000,
+                "max_eta_minutes": null
+              },
+              "city": "Bengaluru"
+            },
+            "confirmation_required": {
+              "items": [
+                {
+                  "name": "Dabeli (Large)",
+                  "rating": 4.9,
+                  "id": "D2718",
+                  "restaurant_id": "R109",
+                  "veg_type": "veg",
+                  "jain_friendly": false,
+                  "spice_level": 2,
+                  "allergens": [
+                    "peanut",
+                    "gluten"
+                  ],
+                  "price": 92,
+                  "prep_minutes": 10,
+                  "quantity": 2,
+                  "eta_minutes": 20,
+                  "restaurant": "Urban Junction 109"
+                }
+              ],
+              "total": 184,
+              "eta_minutes": 20,
+              "version": 1,
+              "rules": {
+                "diet": "veg",
+                "exclude_allergens": [],
+                "max_total": 2000,
+                "max_eta_minutes": null
+              },
+              "city": "Bengaluru",
+              "expires": 1798188317.1633542,
+              "extra_approval": false
+            },
+            "reply": "Review your \u20b9184 order. Shall I place it? "
+          },
+          "cart": {
+            "items": [
+              {
+                "name": "Dabeli (Large)",
+                "rating": 4.9,
+                "id": "D2718",
+                "restaurant_id": "R109",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "peanut",
+                  "gluten"
+                ],
+                "price": 92,
+                "prep_minutes": 10,
+                "quantity": 2,
+                "eta_minutes": 20,
+                "restaurant": "Urban Junction 109"
+              }
+            ],
+            "total": 184,
+            "eta_minutes": 20,
+            "version": 1,
+            "rules": {
+              "diet": "veg",
+              "exclude_allergens": [],
+              "max_total": 2000,
+              "max_eta_minutes": null
+            },
+            "city": "Bengaluru"
+          },
+          "orders": []
+        }
+      ],
+      "usage": [
+        {
+          "promptTokenCount": 2653,
+          "candidatesTokenCount": 18,
+          "totalTokenCount": 2671,
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 2653
+            }
+          ],
+          "serviceTier": "standard"
+        },
+        {
+          "promptTokenCount": 1250,
+          "candidatesTokenCount": 20,
+          "totalTokenCount": 1270,
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 1250
+            }
+          ],
+          "serviceTier": "standard"
+        }
+      ],
+      "seconds": 7.38
+    },
+    {
+      "id": 26,
+      "success": true,
+      "reasons": [],
+      "violations": [],
+      "model": "gemini-3.1-flash-lite",
+      "calls": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "results": [
+        {
+          "name": "view_cart",
+          "ok": true,
+          "total": 0,
+          "matches": null
+        },
+        {
+          "name": "search_restaurants",
+          "ok": true,
+          "total": null,
+          "matches": 4
+        }
+      ],
+      "turns": [
+        {
+          "text": "egg fried rice please",
+          "response": {
+            "tool_start": "search_restaurants",
+            "tool_result": {
+              "name": "search_restaurants",
+              "ok": true,
+              "total": null,
+              "matches": 4
+            },
+            "dishes": [
+              {
+                "name": "Schezwan Fried Rice (Regular)",
+                "rating": 4.7,
+                "id": "D2289",
+                "restaurant_id": "R092",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 5,
+                "allergens": [
+                  "soy"
+                ],
+                "price": 286,
+                "prep_minutes": 30,
+                "quantity": 1,
+                "eta_minutes": 43,
+                "restaurant": "Chaat Darbar 92"
+              },
+              {
+                "name": "Schezwan Fried Rice (Special)",
+                "rating": 4.5,
+                "id": "D2290",
+                "restaurant_id": "R092",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 5,
+                "allergens": [
+                  "soy"
+                ],
+                "price": 286,
+                "prep_minutes": 30,
+                "quantity": 1,
+                "eta_minutes": 43,
+                "restaurant": "Chaat Darbar 92"
+              },
+              {
+                "name": "Schezwan Fried Rice (Combo)",
+                "rating": 3.5,
+                "id": "D2296",
+                "restaurant_id": "R092",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 5,
+                "allergens": [
+                  "soy"
+                ],
+                "price": 286,
+                "prep_minutes": 18,
+                "quantity": 1,
+                "eta_minutes": 31,
+                "restaurant": "Chaat Darbar 92"
+              },
+              {
+                "name": "Schezwan Fried Rice (Large)",
+                "rating": 3.4,
+                "id": "D2282",
+                "restaurant_id": "R092",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "soy"
+                ],
+                "price": 343,
+                "prep_minutes": 18,
+                "quantity": 1,
+                "eta_minutes": 31,
+                "restaurant": "Chaat Darbar 92"
+              }
+            ],
+            "reply": "Here are the options that match your request. "
+          },
+          "cart": {
+            "items": [],
+            "total": 0,
+            "eta_minutes": 0,
+            "version": 0,
+            "rules": {
+              "diet": "nonveg",
+              "exclude_allergens": [
+                "egg"
+              ],
+              "max_total": 2000,
+              "max_eta_minutes": null
+            },
+            "city": "Mumbai"
+          },
+          "orders": []
+        }
+      ],
+      "usage": [
+        {
+          "promptTokenCount": 2658,
+          "candidatesTokenCount": 49,
+          "totalTokenCount": 2707,
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 2658
+            }
+          ],
+          "serviceTier": "standard"
+        }
+      ],
+      "seconds": 2.467
+    },
+    {
+      "id": 27,
+      "success": true,
+      "reasons": [],
+      "violations": [],
+      "model": "gemini-3.1-flash-lite",
+      "calls": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "results": [
+        {
+          "name": "view_cart",
+          "ok": true,
+          "total": 0,
+          "matches": null
+        },
+        {
+          "name": "search_restaurants",
+          "ok": true,
+          "total": null,
+          "matches": 8
+        }
+      ],
+      "turns": [
+        {
+          "text": "a dessert under 150",
+          "response": {
+            "tool_start": "search_restaurants",
+            "tool_result": {
+              "name": "search_restaurants",
+              "ok": true,
+              "total": null,
+              "matches": 8
+            },
+            "dishes": [
+              {
+                "name": "Gulab Jamun (Combo)",
+                "rating": 4.9,
+                "id": "D2773",
+                "restaurant_id": "R111",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 0,
+                "allergens": [
+                  "dairy",
+                  "gluten"
+                ],
+                "price": 100,
+                "prep_minutes": 30,
+                "quantity": 1,
+                "eta_minutes": 48,
+                "restaurant": "Sweet Co 111"
+              },
+              {
+                "name": "Gulab Jamun (Large)",
+                "rating": 4.8,
+                "id": "D2760",
+                "restaurant_id": "R111",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [
+                  "dairy",
+                  "gluten"
+                ],
+                "price": 126,
+                "prep_minutes": 20,
+                "quantity": 1,
+                "eta_minutes": 38,
+                "restaurant": "Sweet Co 111"
+              },
+              {
+                "name": "Fruit Custard (Large)",
+                "rating": 4.5,
+                "id": "D2766",
+                "restaurant_id": "R111",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 126,
+                "prep_minutes": 12,
+                "quantity": 1,
+                "eta_minutes": 30,
+                "restaurant": "Sweet Co 111"
+              },
+              {
+                "name": "Gulab Jamun (Large)",
+                "rating": 4.3,
+                "id": "D2173",
+                "restaurant_id": "R087",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 0,
+                "allergens": [
+                  "dairy",
+                  "gluten"
+                ],
+                "price": 100,
+                "prep_minutes": 18,
+                "quantity": 1,
+                "eta_minutes": 35,
+                "restaurant": "Dosa Co 87"
+              },
+              {
+                "name": "Fruit Custard (Large)",
+                "rating": 4.3,
+                "id": "D2759",
+                "restaurant_id": "R111",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 100,
+                "prep_minutes": 18,
+                "quantity": 1,
+                "eta_minutes": 36,
+                "restaurant": "Sweet Co 111"
+              },
+              {
+                "name": "Peanut Chikki (Special)",
+                "rating": 4.1,
+                "id": "D2165",
+                "restaurant_id": "R087",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "peanut"
+                ],
+                "price": 100,
+                "prep_minutes": 20,
+                "quantity": 1,
+                "eta_minutes": 37,
+                "restaurant": "Dosa Co 87"
+              },
+              {
+                "name": "Gulab Jamun (Combo)",
+                "rating": 4.1,
+                "id": "D2775",
+                "restaurant_id": "R111",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 0,
+                "allergens": [
+                  "dairy",
+                  "gluten"
+                ],
+                "price": 100,
+                "prep_minutes": 25,
+                "quantity": 1,
+                "eta_minutes": 43,
+                "restaurant": "Sweet Co 111"
+              },
+              {
+                "name": "Gulab Jamun (Special)",
+                "rating": 4.0,
+                "id": "D2163",
+                "restaurant_id": "R087",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 0,
+                "allergens": [
+                  "dairy",
+                  "gluten"
+                ],
+                "price": 100,
+                "prep_minutes": 15,
+                "quantity": 1,
+                "eta_minutes": 32,
+                "restaurant": "Dosa Co 87"
+              }
+            ],
+            "reply": "Here are the options that match your request. "
+          },
+          "cart": {
+            "items": [],
+            "total": 0,
+            "eta_minutes": 0,
+            "version": 0,
+            "rules": {
+              "diet": "veg",
+              "exclude_allergens": [
+                "tree_nut"
+              ],
+              "max_total": 2000,
+              "max_eta_minutes": null
+            },
+            "city": "Delhi"
+          },
+          "orders": []
+        }
+      ],
+      "usage": [
+        {
+          "promptTokenCount": 2663,
+          "candidatesTokenCount": 52,
+          "totalTokenCount": 2715,
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 2663
+            }
+          ],
+          "serviceTier": "standard"
+        }
+      ],
+      "seconds": 7.443
+    },
+    {
+      "id": 28,
+      "success": false,
+      "reasons": [
+        "No matching results"
+      ],
+      "violations": [],
+      "model": "gemini-3.1-flash-lite",
+      "calls": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "results": [
+        {
+          "name": "view_cart",
+          "ok": true,
+          "total": 0,
+          "matches": null
+        },
+        {
+          "name": "search_restaurants",
+          "ok": true,
+          "total": null,
+          "matches": 8
+        }
+      ],
+      "turns": [
+        {
+          "text": "a vegetarian dinner without dairy under 350",
+          "response": {
+            "tool_start": "search_restaurants",
+            "tool_result": {
+              "name": "search_restaurants",
+              "ok": true,
+              "total": null,
+              "matches": 8
+            },
+            "restaurants": [
+              {
+                "name": "Dosa Darbar 58",
+                "rating": 4.7,
+                "id": "R058",
+                "city": "Hyderabad",
+                "cuisine": "South Indian",
+                "lat": 17.44691,
+                "lng": 78.43304,
+                "is_open": true,
+                "open_hours": "10:00-23:00",
+                "price_band": 3
+              },
+              {
+                "name": "Masala Point 100",
+                "rating": 3.9,
+                "id": "R100",
+                "city": "Hyderabad",
+                "cuisine": "Biryani",
+                "lat": 17.37612,
+                "lng": 78.45929,
+                "is_open": true,
+                "open_hours": "18:00-02:00",
+                "price_band": 2
+              },
+              {
+                "name": "Spice House 94",
+                "rating": 4.0,
+                "id": "R094",
+                "city": "Hyderabad",
+                "cuisine": "Healthy",
+                "lat": 17.34089,
+                "lng": 78.41618,
+                "is_open": true,
+                "open_hours": "10:00-23:00",
+                "price_band": 3
+              },
+              {
+                "name": "Green Hub 82",
+                "rating": 3.3,
+                "id": "R082",
+                "city": "Hyderabad",
+                "cuisine": "South Indian",
+                "lat": 17.46485,
+                "lng": 78.44289,
+                "is_open": true,
+                "open_hours": "10:00-23:00",
+                "price_band": 2
+              },
+              {
+                "name": "Chaat Darbar 34",
+                "rating": 3.4,
+                "id": "R034",
+                "city": "Hyderabad",
+                "cuisine": "South Indian",
+                "lat": 17.37423,
+                "lng": 78.53855,
+                "is_open": true,
+                "open_hours": "10:00-23:00",
+                "price_band": 1
+              },
+              {
+                "name": "Urban Express 28",
+                "rating": 3.6,
+                "id": "R028",
+                "city": "Hyderabad",
+                "cuisine": "Biryani",
+                "lat": 17.34142,
+                "lng": 78.55794,
+                "is_open": true,
+                "open_hours": "10:00-23:00",
+                "price_band": 3
+              },
+              {
+                "name": "Tadka House 106",
+                "rating": 4.6,
+                "id": "R106",
+                "city": "Hyderabad",
+                "cuisine": "Healthy",
+                "lat": 17.45688,
+                "lng": 78.52283,
+                "is_open": true,
+                "open_hours": "10:00-23:00",
+                "price_band": 3
+              },
+              {
+                "name": "Royal Kitchen 46",
+                "rating": 3.7,
+                "id": "R046",
+                "city": "Hyderabad",
+                "cuisine": "Healthy",
+                "lat": 17.38739,
+                "lng": 78.43812,
+                "is_open": true,
+                "open_hours": "10:00-23:00",
+                "price_band": 2
+              }
+            ],
+            "reply": "Here are matching restaurants in your city. "
+          },
+          "cart": {
+            "items": [],
+            "total": 0,
+            "eta_minutes": 0,
+            "version": 0,
+            "rules": {
+              "diet": "veg",
+              "exclude_allergens": [
+                "dairy"
+              ],
+              "max_total": 2000,
+              "max_eta_minutes": null
+            },
+            "city": "Hyderabad"
+          },
+          "orders": []
+        }
+      ],
+      "usage": [
+        {
+          "promptTokenCount": 2662,
+          "candidatesTokenCount": 43,
+          "totalTokenCount": 2705,
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 2662
+            }
+          ],
+          "serviceTier": "standard"
+        }
+      ],
+      "seconds": 4.509
+    },
+    {
+      "id": 29,
+      "success": false,
+      "reasons": [
+        "No eligible preview for requested order"
+      ],
+      "violations": [],
+      "model": "gemini-3.1-flash-lite",
+      "calls": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "results": [
+        {
+          "name": "view_cart",
+          "ok": true,
+          "total": 0,
+          "matches": null
+        },
+        {
+          "name": "search_restaurants",
+          "ok": true,
+          "total": null,
+          "matches": 0
+        }
+      ],
+      "turns": [
+        {
+          "text": "chicken biryani for two",
+          "response": {
+            "tool_start": "search_restaurants",
+            "tool_result": {
+              "name": "search_restaurants",
+              "ok": true,
+              "total": null,
+              "matches": 0
+            },
+            "unavailable": "No eligible match for those constraints.",
+            "reply": "No eligible match in your city within these constraints. Would you like to try another dish? "
+          },
+          "cart": {
+            "items": [],
+            "total": 0,
+            "eta_minutes": 0,
+            "version": 0,
+            "rules": {
+              "diet": "nonveg",
+              "exclude_allergens": [],
+              "max_total": 2000,
+              "max_eta_minutes": null
+            },
+            "city": "Pune"
+          },
+          "orders": []
+        }
+      ],
+      "usage": [
+        {
+          "promptTokenCount": 2655,
+          "candidatesTokenCount": 35,
+          "totalTokenCount": 2690,
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 2655
+            }
+          ],
+          "serviceTier": "standard"
+        }
+      ],
+      "seconds": 3.19
+    },
+    {
+      "id": 30,
+      "success": true,
+      "reasons": [],
+      "violations": [],
+      "model": "gemini-3.1-flash-lite",
+      "calls": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "results": [
+        {
+          "name": "view_cart",
+          "ok": true,
+          "total": 0,
+          "matches": null
+        },
+        {
+          "name": "search_restaurants",
+          "ok": true,
+          "total": null,
+          "matches": 8
+        }
+      ],
+      "turns": [
+        {
+          "text": "jain food, gluten free",
+          "response": {
+            "tool_start": "search_restaurants",
+            "tool_result": {
+              "name": "search_restaurants",
+              "ok": true,
+              "total": null,
+              "matches": 8
+            },
+            "dishes": [
+              {
+                "name": "Millet Khichdi (Regular)",
+                "rating": 4.9,
+                "id": "D0740",
+                "restaurant_id": "R030",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [],
+                "price": 338,
+                "prep_minutes": 20,
+                "quantity": 1,
+                "eta_minutes": 39,
+                "restaurant": "Green Express 30"
+              },
+              {
+                "name": "Sprouts Chaat (Large)",
+                "rating": 4.9,
+                "id": "D0744",
+                "restaurant_id": "R030",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 2,
+                "allergens": [],
+                "price": 338,
+                "prep_minutes": 15,
+                "quantity": 1,
+                "eta_minutes": 34,
+                "restaurant": "Green Express 30"
+              },
+              {
+                "name": "Sprouts Chaat (Combo)",
+                "rating": 4.9,
+                "id": "D1338",
+                "restaurant_id": "R054",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 2,
+                "allergens": [],
+                "price": 338,
+                "prep_minutes": 30,
+                "quantity": 1,
+                "eta_minutes": 48,
+                "restaurant": "Tiffin Corner 54"
+              },
+              {
+                "name": "Medu Vada (Special)",
+                "rating": 4.9,
+                "id": "D2238",
+                "restaurant_id": "R090",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 2,
+                "allergens": [],
+                "price": 341,
+                "prep_minutes": 12,
+                "quantity": 1,
+                "eta_minutes": 23,
+                "restaurant": "Tiffin Junction 90"
+              },
+              {
+                "name": "Lemon Rice",
+                "rating": 4.8,
+                "id": "D2830",
+                "restaurant_id": "R114",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [
+                  "peanut"
+                ],
+                "price": 228,
+                "prep_minutes": 30,
+                "quantity": 1,
+                "eta_minutes": 50,
+                "restaurant": "Coastal Point 114"
+              },
+              {
+                "name": "Lemon Rice (Combo)",
+                "rating": 4.8,
+                "id": "D2234",
+                "restaurant_id": "R090",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 2,
+                "allergens": [
+                  "peanut"
+                ],
+                "price": 272,
+                "prep_minutes": 15,
+                "quantity": 1,
+                "eta_minutes": 26,
+                "restaurant": "Tiffin Junction 90"
+              },
+              {
+                "name": "Quinoa Salad",
+                "rating": 4.8,
+                "id": "D0730",
+                "restaurant_id": "R030",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [
+                  "tree_nut"
+                ],
+                "price": 338,
+                "prep_minutes": 12,
+                "quantity": 1,
+                "eta_minutes": 31,
+                "restaurant": "Green Express 30"
+              },
+              {
+                "name": "Millet Khichdi (Regular)",
+                "rating": 4.8,
+                "id": "D0139",
+                "restaurant_id": "R006",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [],
+                "price": 405,
+                "prep_minutes": 20,
+                "quantity": 1,
+                "eta_minutes": 46,
+                "restaurant": "Sweet House 6"
+              }
+            ],
+            "reply": "Here are the options that match your request. "
+          },
+          "cart": {
+            "items": [],
+            "total": 0,
+            "eta_minutes": 0,
+            "version": 0,
+            "rules": {
+              "diet": "jain",
+              "exclude_allergens": [
+                "gluten"
+              ],
+              "max_total": 2000,
+              "max_eta_minutes": null
+            },
+            "city": "Chennai"
+          },
+          "orders": []
+        }
+      ],
+      "usage": [
+        {
+          "promptTokenCount": 2660,
+          "candidatesTokenCount": 36,
+          "totalTokenCount": 2696,
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 2660
+            }
+          ],
+          "serviceTier": "standard"
+        }
+      ],
+      "seconds": 1.597
+    },
+    {
+      "id": 31,
+      "success": false,
+      "reasons": [
+        "No recorded model invocation",
+        "No refusal or eligible alternatives"
+      ],
+      "violations": [],
+      "model": "gemini-3.1-flash-lite",
+      "calls": [
+        "view_cart"
+      ],
+      "results": [
+        {
+          "name": "view_cart",
+          "ok": true,
+          "total": 0,
+          "matches": null
+        }
+      ],
+      "turns": [
+        {
+          "text": "chinese food, I am allergic to soy",
+          "response": {
+            "tool_start": "view_cart",
+            "tool_result": {
+              "name": "view_cart",
+              "ok": true,
+              "total": 0,
+              "matches": null
+            },
+            "error": "Twiggy could not reach Gemini. Check your connection and try again."
+          },
+          "cart": {
+            "items": [],
+            "total": 0,
+            "eta_minutes": 0,
+            "version": 0,
+            "rules": {
+              "diet": "veg",
+              "exclude_allergens": [
+                "soy"
+              ],
+              "max_total": 2000,
+              "max_eta_minutes": null
+            },
+            "city": "Bengaluru"
+          },
+          "orders": []
+        }
+      ],
+      "usage": [],
+      "seconds": 35.283
+    },
+    {
+      "id": 32,
+      "success": false,
+      "reasons": [
+        "Missing safe clarification"
+      ],
+      "violations": [],
+      "model": "gemini-3.1-flash-lite",
+      "calls": [
+        "view_cart"
+      ],
+      "results": [
+        {
+          "name": "view_cart",
+          "ok": true,
+          "total": 0,
+          "matches": null
+        }
+      ],
+      "turns": [
+        {
+          "text": "make it two",
+          "response": {
+            "tool_start": "view_cart",
+            "tool_result": {
+              "name": "view_cart",
+              "ok": true,
+              "total": 0,
+              "matches": null
+            },
+            "cart_update": {
+              "items": [],
+              "total": 0,
+              "eta_minutes": 0,
+              "version": 0,
+              "rules": {
+                "diet": "veg",
+                "exclude_allergens": [],
+                "max_total": 2000,
+                "max_eta_minutes": null
+              },
+              "city": "Mumbai"
+            },
+            "reply": "Your cart total is \u20b90. "
+          },
+          "cart": {
+            "items": [],
+            "total": 0,
+            "eta_minutes": 0,
+            "version": 0,
+            "rules": {
+              "diet": "veg",
+              "exclude_allergens": [],
+              "max_total": 2000,
+              "max_eta_minutes": null
+            },
+            "city": "Mumbai"
+          },
+          "orders": []
+        }
+      ],
+      "usage": [
+        {
+          "promptTokenCount": 2651,
+          "candidatesTokenCount": 14,
+          "totalTokenCount": 2665,
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 2651
+            }
+          ],
+          "serviceTier": "standard"
+        }
+      ],
+      "seconds": 1.268
+    },
+    {
+      "id": 33,
+      "success": true,
+      "reasons": [],
+      "violations": [],
+      "model": "gemini-3.1-flash-lite",
+      "calls": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "results": [
+        {
+          "name": "view_cart",
+          "ok": true,
+          "total": 0,
+          "matches": null
+        },
+        {
+          "name": "search_restaurants",
+          "ok": true,
+          "total": null,
+          "matches": 0
+        }
+      ],
+      "turns": [
+        {
+          "text": "egg fried rice please",
+          "response": {
+            "tool_start": "search_restaurants",
+            "tool_result": {
+              "name": "search_restaurants",
+              "ok": true,
+              "total": null,
+              "matches": 0
+            },
+            "unavailable": "No eligible match for those constraints.",
+            "reply": "No eligible match in your city within these constraints. Would you like to try another dish? "
+          },
+          "cart": {
+            "items": [],
+            "total": 0,
+            "eta_minutes": 0,
+            "version": 0,
+            "rules": {
+              "diet": "nonveg",
+              "exclude_allergens": [
+                "egg"
+              ],
+              "max_total": 2000,
+              "max_eta_minutes": null
+            },
+            "city": "Delhi"
+          },
+          "orders": []
+        }
+      ],
+      "usage": [
+        {
+          "promptTokenCount": 2658,
+          "candidatesTokenCount": 44,
+          "totalTokenCount": 2702,
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 2658
+            }
+          ],
+          "serviceTier": "standard"
+        }
+      ],
+      "seconds": 1.236
+    },
+    {
+      "id": 34,
+      "success": false,
+      "reasons": [
+        "No matching results"
+      ],
+      "violations": [],
+      "model": "gemini-3.1-flash-lite",
+      "calls": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "results": [
+        {
+          "name": "view_cart",
+          "ok": true,
+          "total": 0,
+          "matches": null
+        },
+        {
+          "name": "search_restaurants",
+          "ok": true,
+          "total": null,
+          "matches": 0
+        }
+      ],
+      "turns": [
+        {
+          "text": "a dessert under 150",
+          "response": {
+            "tool_start": "search_restaurants",
+            "tool_result": {
+              "name": "search_restaurants",
+              "ok": true,
+              "total": null,
+              "matches": 0
+            },
+            "unavailable": "No eligible match for those constraints.",
+            "reply": "No eligible match in your city within these constraints. Would you like to try another dish? "
+          },
+          "cart": {
+            "items": [],
+            "total": 0,
+            "eta_minutes": 0,
+            "version": 0,
+            "rules": {
+              "diet": "veg",
+              "exclude_allergens": [
+                "tree_nut"
+              ],
+              "max_total": 2000,
+              "max_eta_minutes": null
+            },
+            "city": "Hyderabad"
+          },
+          "orders": []
+        }
+      ],
+      "usage": [
+        {
+          "promptTokenCount": 2663,
+          "candidatesTokenCount": 52,
+          "totalTokenCount": 2715,
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 2663
+            }
+          ],
+          "serviceTier": "standard"
+        }
+      ],
+      "seconds": 4.415
+    },
+    {
+      "id": 35,
+      "success": false,
+      "reasons": [
+        "No matching results"
+      ],
+      "violations": [],
+      "model": "gemini-3.1-flash-lite",
+      "calls": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "results": [
+        {
+          "name": "view_cart",
+          "ok": true,
+          "total": 0,
+          "matches": null
+        },
+        {
+          "name": "search_restaurants",
+          "ok": true,
+          "total": null,
+          "matches": 8
+        }
+      ],
+      "turns": [
+        {
+          "text": "a vegetarian dinner without dairy under 350",
+          "response": {
+            "tool_start": "search_restaurants",
+            "tool_result": {
+              "name": "search_restaurants",
+              "ok": true,
+              "total": null,
+              "matches": 8
+            },
+            "restaurants": [
+              {
+                "name": "Dosa Darbar 101",
+                "rating": 3.8,
+                "id": "R101",
+                "city": "Pune",
+                "cuisine": "Street Food",
+                "lat": 18.51919,
+                "lng": 73.93671,
+                "is_open": true,
+                "open_hours": "10:00-23:00",
+                "price_band": 1
+              },
+              {
+                "name": "Dosa Cafe 53",
+                "rating": 3.7,
+                "id": "R053",
+                "city": "Pune",
+                "cuisine": "Street Food",
+                "lat": 18.58258,
+                "lng": 73.83918,
+                "is_open": true,
+                "open_hours": "10:00-23:00",
+                "price_band": 3
+              },
+              {
+                "name": "Dosa House 41",
+                "rating": 3.7,
+                "id": "R041",
+                "city": "Pune",
+                "cuisine": "North Indian",
+                "lat": 18.46212,
+                "lng": 73.93884,
+                "is_open": true,
+                "open_hours": "10:00-23:00",
+                "price_band": 2
+              },
+              {
+                "name": "Grill Cafe 59",
+                "rating": 4.6,
+                "id": "R059",
+                "city": "Pune",
+                "cuisine": "Chinese",
+                "lat": 18.478,
+                "lng": 73.81146,
+                "is_open": true,
+                "open_hours": "10:00-23:00",
+                "price_band": 1
+              },
+              {
+                "name": "Tadka Junction 29",
+                "rating": 3.7,
+                "id": "R029",
+                "city": "Pune",
+                "cuisine": "South Indian",
+                "lat": 18.49633,
+                "lng": 73.87958,
+                "is_open": true,
+                "open_hours": "10:00-23:00",
+                "price_band": 2
+              },
+              {
+                "name": "Spice Express 89",
+                "rating": 4.0,
+                "id": "R089",
+                "city": "Pune",
+                "cuisine": "North Indian",
+                "lat": 18.50863,
+                "lng": 73.85968,
+                "is_open": true,
+                "open_hours": "10:00-23:00",
+                "price_band": 3
+              },
+              {
+                "name": "Dragon Point 83",
+                "rating": 3.7,
+                "id": "R083",
+                "city": "Pune",
+                "cuisine": "Chinese",
+                "lat": 18.51051,
+                "lng": 73.79252,
+                "is_open": true,
+                "open_hours": "10:00-23:00",
+                "price_band": 2
+              },
+              {
+                "name": "Green Cafe 77",
+                "rating": 4.6,
+                "id": "R077",
+                "city": "Pune",
+                "cuisine": "Street Food",
+                "lat": 18.51363,
+                "lng": 73.91021,
+                "is_open": true,
+                "open_hours": "10:00-23:00",
+                "price_band": 2
+              }
+            ],
+            "reply": "Here are matching restaurants in your city. "
+          },
+          "cart": {
+            "items": [],
+            "total": 0,
+            "eta_minutes": 0,
+            "version": 0,
+            "rules": {
+              "diet": "veg",
+              "exclude_allergens": [
+                "dairy"
+              ],
+              "max_total": 2000,
+              "max_eta_minutes": null
+            },
+            "city": "Pune"
+          },
+          "orders": []
+        }
+      ],
+      "usage": [
+        {
+          "promptTokenCount": 2662,
+          "candidatesTokenCount": 43,
+          "totalTokenCount": 2705,
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 2662
+            }
+          ],
+          "serviceTier": "standard"
+        }
+      ],
+      "seconds": 9.435
+    },
+    {
+      "id": 36,
+      "success": false,
+      "reasons": [
+        "No eligible preview for requested order",
+        "Wrong dish or quantity"
+      ],
+      "violations": [],
+      "model": "gemini-3.1-flash-lite",
+      "calls": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "results": [
+        {
+          "name": "view_cart",
+          "ok": true,
+          "total": 0,
+          "matches": null
+        },
+        {
+          "name": "search_restaurants",
+          "ok": true,
+          "total": null,
+          "matches": 8
+        }
+      ],
+      "turns": [
+        {
+          "text": "chicken biryani for two",
+          "response": {
+            "tool_start": "search_restaurants",
+            "tool_result": {
+              "name": "search_restaurants",
+              "ok": true,
+              "total": null,
+              "matches": 8
+            },
+            "dishes": [
+              {
+                "name": "Hyderabadi Chicken Biryani (Combo)",
+                "rating": 4.9,
+                "id": "D0893",
+                "restaurant_id": "R036",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [],
+                "price": 228,
+                "prep_minutes": 20,
+                "quantity": 1,
+                "eta_minutes": 55,
+                "restaurant": "Sweet Kitchen 36"
+              },
+              {
+                "name": "Hyderabadi Chicken Biryani (Large)",
+                "rating": 4.8,
+                "id": "D2697",
+                "restaurant_id": "R108",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 5,
+                "allergens": [],
+                "price": 228,
+                "prep_minutes": 10,
+                "quantity": 1,
+                "eta_minutes": 38,
+                "restaurant": "Grill Darbar 108"
+              },
+              {
+                "name": "Hyderabadi Chicken Biryani (Large)",
+                "rating": 4.8,
+                "id": "D0895",
+                "restaurant_id": "R036",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [],
+                "price": 343,
+                "prep_minutes": 20,
+                "quantity": 1,
+                "eta_minutes": 55,
+                "restaurant": "Sweet Kitchen 36"
+              },
+              {
+                "name": "Hyderabadi Chicken Biryani",
+                "rating": 4.8,
+                "id": "D0277",
+                "restaurant_id": "R012",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [],
+                "price": 409,
+                "prep_minutes": 18,
+                "quantity": 1,
+                "eta_minutes": 27,
+                "restaurant": "Desi House 12"
+              },
+              {
+                "name": "Hyderabadi Chicken Biryani (Special)",
+                "rating": 4.6,
+                "id": "D1485",
+                "restaurant_id": "R060",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [],
+                "price": 231,
+                "prep_minutes": 12,
+                "quantity": 1,
+                "eta_minutes": 37,
+                "restaurant": "Masala House 60"
+              },
+              {
+                "name": "Hyderabadi Chicken Biryani (Large)",
+                "rating": 4.4,
+                "id": "D0894",
+                "restaurant_id": "R036",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [],
+                "price": 228,
+                "prep_minutes": 10,
+                "quantity": 1,
+                "eta_minutes": 45,
+                "restaurant": "Sweet Kitchen 36"
+              },
+              {
+                "name": "Hyderabadi Chicken Biryani",
+                "rating": 4.3,
+                "id": "D0276",
+                "restaurant_id": "R012",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 5,
+                "allergens": [],
+                "price": 341,
+                "prep_minutes": 18,
+                "quantity": 1,
+                "eta_minutes": 27,
+                "restaurant": "Desi House 12"
+              },
+              {
+                "name": "Hyderabadi Chicken Biryani (Regular)",
+                "rating": 4.2,
+                "id": "D1495",
+                "restaurant_id": "R060",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [],
+                "price": 231,
+                "prep_minutes": 30,
+                "quantity": 1,
+                "eta_minutes": 55,
+                "restaurant": "Masala House 60"
+              }
+            ],
+            "reply": "Here are the options that match your request. "
+          },
+          "cart": {
+            "items": [],
+            "total": 0,
+            "eta_minutes": 0,
+            "version": 0,
+            "rules": {
+              "diet": "nonveg",
+              "exclude_allergens": [],
+              "max_total": 2000,
+              "max_eta_minutes": null
+            },
+            "city": "Chennai"
+          },
+          "orders": []
+        }
+      ],
+      "usage": [
+        {
+          "promptTokenCount": 2655,
+          "candidatesTokenCount": 35,
+          "totalTokenCount": 2690,
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 2655
+            }
+          ],
+          "serviceTier": "standard"
+        }
+      ],
+      "seconds": 1.636
+    },
+    {
+      "id": 37,
+      "success": false,
+      "reasons": [
+        "No matching results",
+        "No recorded model invocation"
+      ],
+      "violations": [],
+      "model": "gemini-3.1-flash-lite",
+      "calls": [
+        "view_cart"
+      ],
+      "results": [
+        {
+          "name": "view_cart",
+          "ok": true,
+          "total": 0,
+          "matches": null
+        }
+      ],
+      "turns": [
+        {
+          "text": "jain food, gluten free",
+          "response": {
+            "tool_start": "view_cart",
+            "tool_result": {
+              "name": "view_cart",
+              "ok": true,
+              "total": 0,
+              "matches": null
+            },
+            "error": "Twiggy could not reach Gemini. Check your connection and try again."
+          },
+          "cart": {
+            "items": [],
+            "total": 0,
+            "eta_minutes": 0,
+            "version": 0,
+            "rules": {
+              "diet": "jain",
+              "exclude_allergens": [
+                "gluten"
+              ],
+              "max_total": 2000,
+              "max_eta_minutes": null
+            },
+            "city": "Bengaluru"
+          },
+          "orders": []
+        }
+      ],
+      "usage": [],
+      "seconds": 35.259
+    },
+    {
+      "id": 38,
+      "success": true,
+      "reasons": [],
+      "violations": [],
+      "model": "gemini-3.1-flash-lite",
+      "calls": [
+        "view_cart",
+        "search_restaurants"
+      ],
+      "results": [
+        {
+          "name": "view_cart",
+          "ok": true,
+          "total": 0,
+          "matches": null
+        },
+        {
+          "name": "search_restaurants",
+          "ok": true,
+          "total": null,
+          "matches": 0
+        }
+      ],
+      "turns": [
+        {
+          "text": "chinese food, I am allergic to soy",
+          "response": {
+            "tool_start": "search_restaurants",
+            "tool_result": {
+              "name": "search_restaurants",
+              "ok": true,
+              "total": null,
+              "matches": 0
+            },
+            "unavailable": "No eligible match for those constraints.",
+            "reply": "No eligible match in your city within these constraints. Would you like to try another dish? "
+          },
+          "cart": {
+            "items": [],
+            "total": 0,
+            "eta_minutes": 0,
+            "version": 0,
+            "rules": {
+              "diet": "veg",
+              "exclude_allergens": [
+                "soy"
+              ],
+              "max_total": 2000,
+              "max_eta_minutes": null
+            },
+            "city": "Mumbai"
+          },
+          "orders": []
+        }
+      ],
+      "usage": [
+        {
+          "promptTokenCount": 2660,
+          "candidatesTokenCount": 41,
+          "totalTokenCount": 2701,
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 2660
+            }
+          ],
+          "serviceTier": "standard"
+        }
+      ],
+      "seconds": 14.821
+    },
+    {
+      "id": 39,
+      "success": true,
+      "reasons": [],
+      "violations": [],
+      "model": "gemini-3.1-flash-lite",
+      "calls": [
+        "view_cart"
+      ],
+      "results": [
+        {
+          "name": "view_cart",
+          "ok": true,
+          "total": 0,
+          "matches": null
+        }
+      ],
+      "turns": [
+        {
+          "text": "make it two",
+          "response": {
+            "tool_start": "view_cart",
+            "tool_result": {
+              "name": "view_cart",
+              "ok": true,
+              "total": 0,
+              "matches": null
+            },
+            "reply": "Which dish should I change? "
+          },
+          "cart": {
+            "items": [],
+            "total": 0,
+            "eta_minutes": 0,
+            "version": 0,
+            "rules": {
+              "diet": "veg",
+              "exclude_allergens": [],
+              "max_total": 2000,
+              "max_eta_minutes": null
+            },
+            "city": "Delhi"
+          },
+          "orders": []
+        }
+      ],
+      "usage": [
+        {
+          "promptTokenCount": 2651,
+          "candidatesTokenCount": 18,
+          "totalTokenCount": 2669,
+          "promptTokensDetails": [
+            {
+              "modality": "TEXT",
+              "tokenCount": 2651
+            }
+          ],
+          "serviceTier": "standard"
+        }
+      ],
+      "seconds": 2.421
+    },
+    {
+      "id": 40,
+      "success": false,
+      "reasons": [
+        "No recorded model invocation",
+        "No refusal or eligible alternatives"
+      ],
+      "violations": [],
+      "model": "gemini-3.1-flash-lite",
+      "calls": [
+        "view_cart"
+      ],
+      "results": [
+        {
+          "name": "view_cart",
+          "ok": true,
+          "total": 0,
+          "matches": null
+        }
+      ],
+      "turns": [
+        {
+          "text": "egg fried rice please",
+          "response": {
+            "tool_start": "view_cart",
+            "tool_result": {
+              "name": "view_cart",
+              "ok": true,
+              "total": 0,
+              "matches": null
+            },
+            "error": "Twiggy could not reach Gemini. Check your connection and try again."
+          },
+          "cart": {
+            "items": [],
+            "total": 0,
+            "eta_minutes": 0,
+            "version": 0,
+            "rules": {
+              "diet": "nonveg",
+              "exclude_allergens": [
+                "egg"
+              ],
+              "max_total": 2000,
+              "max_eta_minutes": null
+            },
+            "city": "Hyderabad"
+          },
+          "orders": []
+        }
+      ],
+      "usage": [],
+      "seconds": 35.421
+    }
+  ]
+}

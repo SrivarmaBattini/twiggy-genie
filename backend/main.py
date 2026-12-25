@@ -1,0 +1,53 @@
+import os
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+
+from . import auth, server
+from .catalog import dishes, places
+from .chat import router
+
+
+@asynccontextmanager
+async def lifespan(app):
+    auth.setup()
+    async with server.mcp.session_manager.run():
+        yield
+
+
+app = FastAPI(lifespan=lifespan)
+app.add_middleware(server.Authenticate)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=os.getenv(
+        "FRONTEND_ORIGIN", "http://localhost:5173,http://127.0.0.1:5173"
+    ).split(","),
+    allow_methods=["GET", "POST", "PUT", "DELETE"],
+    allow_headers=[
+        "Authorization",
+        "Content-Type",
+        "Mcp-Session-Id",
+        "MCP-Protocol-Version",
+    ],
+)
+app.include_router(auth.router)
+
+
+@app.exception_handler(ValueError)
+async def invalid(request, exc):
+    return JSONResponse({"detail": str(exc)}, 400)
+
+
+@app.get("/health")
+def health():
+    return dict(
+        restaurants=len(places),
+        dishes=len(dishes),
+        ai=bool(os.getenv("GEMINI_API_KEY")),
+    )
+
+
+server.bind(app)
+app.include_router(router)
