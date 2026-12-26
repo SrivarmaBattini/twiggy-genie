@@ -15,7 +15,7 @@ flowchart TD
     MCP --> Auth
     Chat --> Auth
     Services --> Catalog[Validated catalog in memory]
-    Services --> DB[(SQLite on persistent volume)]
+    Services --> DB[(SQLite or hosted PostgreSQL)]
     Auth --> DB
     Services --> Clock[Timestamp simulator]
   end
@@ -45,7 +45,7 @@ Travel minutes equal Haversine distance in km divided by 20 km/h times 60. ETA r
 
 Registration stores a salted Argon2 password hash. Each evaluation identity is fresh and has no login password. Login and evaluation issue signed short-lived bearer credentials. Every protected REST request validates the JWT and the subject's existence. MCP middleware does this for each HTTP request and resets request-local identity after handling it. MCP sessions supply no identity. The browser holds the bearer in session storage. Use HTTPS, restrict origins and avoid untrusted scripts.
 
-SQLite stores one active cart per user as a compact dish-ID-to-quantity map alongside the profile, active rules and cart version. Previews and orders reference the user. Orders preserve purchased names, quantities, prices, delivery details and rules in snapshots. Changes run in BEGIN IMMEDIATE transactions. The single-writer design suits the simulation and limits horizontal scaling.
+The database stores one active cart per user as a compact dish-ID-to-quantity map alongside the profile, active rules and cart version. Previews and orders reference the user. Orders preserve purchased names, quantities, prices, delivery details and rules in snapshots. Local SQLite uses `BEGIN IMMEDIATE` transactions. Hosted PostgreSQL uses a private schema and locks the account row while executing cart or order operations, so concurrent requests can't consume the same preview twice.
 
 The effective dietary hierarchy from most restrictive is Jain, veg, eggetarian, nonveg. Jain requires both vegetarian type and the Jain flag. Eggetarian allows eggs and veg. The server unions normalized allergens and takes the smaller deadline and budget across active rules and supplied limits. Registered customer budgets apply to the current order. Evaluation accounts still have the hard cap supplied when creating the test token. Searches account for existing cart value, excluding an item being replaced. The full proposed basket is rechecked before saving. Replacing the last item can switch restaurants. Mixing restaurants is rejected. Emptying the cart resets persisted cart rules. A profile edit clears the cart and increments its version. Catalog allergen metadata covers this simulation only.
 
@@ -66,4 +66,4 @@ The runner reads every supplied intent, creates isolated profiles, streams chat 
 
 The first local run matched the single word “biryani” in “chicken biryani for two” and selected mutton. The parser now builds multi-word phrases from catalog names and prefers longer matches. The evaluator checks both the dish and quantity. The resulting 35/40 run includes genuine unavailable outcomes detailed in the README. The high-value path is tested independently with six D0001 items costing ₹2,058.
 
-The controlled planner can still misunderstand free text. Keep mandatory allergies and diet in the authenticated profile. Search preferences can narrow subsequent chat turns. Reloading starts a new conversation while persisted cart limits remain. Model inference, cloud ingress, container startup and third-party assistant compatibility require separate live verification. The deployment uses Vercel for static assets and one persistent Python host for REST, SSE, MCP and SQLite.
+The controlled planner can still misunderstand free text. Keep mandatory allergies and diet in the authenticated profile. Search preferences can narrow subsequent chat turns. Reloading starts a new conversation while persisted cart limits remain. Model inference, cloud ingress, container startup and third-party assistant compatibility require separate live verification. The deployment uses Vercel for static assets and a Python host for REST, SSE and MCP. Cloud data can live on an attached SQLite disk or in hosted PostgreSQL.

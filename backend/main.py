@@ -8,11 +8,12 @@ from fastapi.responses import JSONResponse
 from . import auth, server
 from .catalog import dishes, places
 from .chat import router
+from .database import setup
 
 
 @asynccontextmanager
 async def lifespan(app):
-    auth.setup()
+    setup()
     async with server.mcp.session_manager.run():
         yield
 

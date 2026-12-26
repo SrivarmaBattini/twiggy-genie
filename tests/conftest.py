@@ -10,6 +10,8 @@ import uvicorn
 
 tmp = tempfile.TemporaryDirectory()
 os.environ["DB_PATH"] = tmp.name + "/test.db"
+# The default suite always uses a disposable SQLite file, even with a cloud URL in .env.
+os.environ["DATABASE_URL"] = os.getenv("TWIGGY_TEST_DATABASE_URL", "")
 os.environ["GEMINI_API_KEY"] = ""
 from backend.main import app
 

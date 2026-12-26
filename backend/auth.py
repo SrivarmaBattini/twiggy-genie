@@ -1,8 +1,6 @@
 import os
 import secrets
-import sqlite3
 import time
-from contextlib import contextmanager
 from typing import Annotated
 
 import jwt
@@ -13,6 +11,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import Field, StrictInt, StringConstraints, model_validator
 
 from .catalog import Allergy, City, Diet, Strict, centers, distance
+from .database import INTEGRITY_ERRORS, db
 
 router = APIRouter(prefix="/api")
 secret = os.getenv("JWT_SECRET") or secrets.token_hex(48)
@@ -68,28 +67,6 @@ class AccountSession(Strict):
     profile: Profile
 
 
-@contextmanager
-def db():
-    c = sqlite3.connect(os.getenv("DB_PATH", "twiggy.db"), timeout=10)
-    c.row_factory = sqlite3.Row
-    try:
-        c.execute("pragma foreign_keys=on")
-        with c:
-            c.execute("begin immediate")
-            yield c
-    finally:
-        c.close()
-
-
-def setup():
-    with db() as c:
-        c.executescript("""
- CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY,email TEXT UNIQUE,password TEXT,profile TEXT NOT NULL,cart TEXT DEFAULT '{}',rules TEXT DEFAULT '{}',version INTEGER DEFAULT 0);
- CREATE TABLE IF NOT EXISTS previews(id TEXT PRIMARY KEY,uid TEXT REFERENCES users(id),snapshot TEXT,created REAL,expires REAL,stage INTEGER DEFAULT 0,challenge TEXT);
- CREATE TABLE IF NOT EXISTS orders(id TEXT PRIMARY KEY,uid TEXT REFERENCES users(id),snapshot TEXT,created REAL,cancelled INTEGER DEFAULT 0);
- """)
-
-
 def issue(uid):
     return {
         "token": jwt.encode(
@@ -123,7 +100,7 @@ def create(profile, email=None, password=None):
                 "insert into users(id,email,password,profile) values(?,?,?,?)",
                 (uid, email, password, profile.model_dump_json()),
             )
-    except sqlite3.IntegrityError:
+    except INTEGRITY_ERRORS:
         raise HTTPException(409, "Email already registered")
     return issue(uid)
 
@@ -186,12 +163,14 @@ def account_session(account=Depends(registered_account)):
 def profile(uid=Depends(current)):
     with db() as c:
         return Profile.model_validate_json(
-            c.execute("select profile from users where id=?", (uid,)).fetchone()[0]
+            c.execute("select profile from users where id=?", (uid,)).fetchone()[
+                "profile"
+            ]
         )
 
 
 def save_first_address(uid: str, city: City, address: str) -> Profile:
-    with db() as c:
+    with db(lock_user=uid) as c:
         row = c.execute("select profile from users where id=?", (uid,)).fetchone()
         saved = Profile.model_validate_json(row["profile"])
         if saved.city != city:

@@ -36,6 +36,7 @@ Set values in `backend/.env` or the host environment. Only the frontend API orig
 | JWT_SECRET | Generate with `python -c "import secrets; print(secrets.token_urlsafe(48))"`. Keep private. Omitting it rotates the signing key at restart. |
 | GEMINI_API_KEY, GEMINI_MODEL | Enable Gemini native function calling. Default model is `gemini-3.8-flash`. Verify access in your account. Without a key the UI identifies Local mode, a limited rule-based parser. |
 | DB_PATH | Writable SQLite file. Default is twiggy.db in the working directory. |
+| DATABASE_URL | Optional private PostgreSQL connection string. Overrides SQLite for server-side storage. |
 | PORT, MCP_URL | Match the Uvicorn port. Genie defaults to loopback on PORT at /mcp. Never direct MCP_URL to an untrusted server because it receives bearer credentials. |
 | FRONTEND_ORIGIN | Exact comma-separated browser origins including scheme, with no trailing slash. Include Inspector origin if using that browser client. |
 | MCP_HOSTS | Additional allowed backend hostnames, comma-separated, including port for nonstandard ports. |
@@ -119,11 +120,23 @@ All five benchmark misses were safe declines in cases 5, 15, 20, 29 and 34, wher
 
 ## Deployment
 
+### Free staging with a hosted database
+
+Use Vercel for the frontend and a Free Docker web service on [Render](https://render.com/docs/free). Free Render services cannot attach persistent disks, so set `DATABASE_URL` to a dedicated PostgreSQL database before deploying. The backend creates a private `twiggy` schema at startup. Keep the connection string in the backend environment. A newly created database starts with no customer accounts. Local SQLite data stays local.
+
+Use either [Supabase Free](https://supabase.com/pricing) with its [Postgres pooler connection string](https://supabase.com/docs/guides/database/connecting-to-postgres), or a Render Free PostgreSQL database for staging that lasts up to 30 days. For Supabase, the Session pooler is suitable for this long-running backend and offers an IPv4 endpoint. Use the database connection string with TLS, rather than a Supabase API key. Free hosting limits and Gemini usage are separate. Verify the same test account, cart and order ID after restarting Render.
+
+### Paid staging with a SQLite disk
+
 Use a single persistent Linux Docker backend with HTTPS. On [Render](https://render.com/docs/disks), create a Docker web service from the repository root and attach a persistent disk at `/storage`. Render requires a paid service for a disk. Verify that the mounted path is writable by the container user, UID 10001, and set `DB_PATH=/storage/twiggy.db`. Run one replica and one worker. A fresh disk starts with an empty account database. Keep local and cloud accounts separate unless you explicitly migrate them through a private backup. Back up the cloud database to separately retained storage and test restoration.
+
+### Backend settings for either setup
 
 Set a stable, private `JWT_SECRET` and `GEMINI_API_KEY` in the backend's environment settings. Set `GEMINI_MODEL`, `MCP_HOSTS` to the backend hostname, and `FRONTEND_ORIGIN` to the exact frontend origin. Let the host configure `PORT`. Preserve the Host and Authorization headers, allow POST/GET/DELETE at `/mcp`, and disable proxy buffering for `/api/chat` and `/api/eval/chat`. Configure the health check at `/health`. Keep `/api/eval/token` accessible for competition testing and apply host rate limits to account creation, evaluation token creation and Gemini usage. Check that a registered test account, cart and order survive a backend restart before sharing the public URLs.
 
-Import `frontend/` as the [Vercel Vite](https://vercel.com/docs/frameworks/frontend/vite) project root. Configure `VITE_API_URL` with the HTTPS backend origin, build with `npm run build` and publish `dist`. Add the Vercel origin to backend CORS. The frontend requests account data from the backend and holds the sign-in token in the browser. Email, password hashes, profiles, carts and orders live in the cloud SQLite database. If the backend needs multiple replicas later, migrate this storage layer to managed PostgreSQL before scaling. Keep `.env`, database files and credentials out of Git. The container image and public deployment remain unverified.
+### Frontend for either backend setup
+
+Import `frontend/` as the [Vercel Vite](https://vercel.com/docs/frameworks/frontend/vite) project root. Configure `VITE_API_URL` with the HTTPS backend origin, build with `npm run build` and publish `dist`. Add the Vercel origin to backend CORS. The frontend requests account data from the backend and holds the sign-in token in the browser. Email, password hashes, profiles, carts and orders live in the configured backend database. Keep `.env`, database files and credentials out of Git. The container image and public deployment remain unverified.
 
 Integration references include the [MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk), [Gemini function calling](https://ai.google.dev/gemini-api/docs/function-calling), [Gemini models](https://ai.google.dev/gemini-api/docs/models), [FastAPI bearer authentication](https://fastapi.tiangolo.com/tutorial/security/oauth2-jwt/) and [Tailwind with Vite](https://tailwindcss.com/docs/installation/using-vite).
 

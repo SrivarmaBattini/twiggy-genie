@@ -6,8 +6,9 @@ from typing import Annotated, Literal
 
 from pydantic import Field, StrictInt
 
-from .auth import Profile, db
+from .auth import Profile
 from .catalog import Allergy, City, Diet, Dish, Restaurant, Strict, dishes, eta, places
+from .database import db
 
 Count = Annotated[StrictInt, Field(ge=1, le=1000)]
 
@@ -258,7 +259,7 @@ def history(uid):
 
 
 def execute(uid, name, q):
-    with db() as c:
+    with db(lock_user=uid) as c:
         user = c.execute("select * from users where id=?", (uid,)).fetchone()
         p = Profile.model_validate_json(user["profile"])
         cart = json.loads(user["cart"])
