@@ -145,36 +145,67 @@ export default function McpSetup({ signedIn }: { signedIn: boolean }) {
           </details>
           <details>
             <summary>
-              Codex <ChevronDown aria-hidden="true" size={17} />
+              Gemini <ChevronDown aria-hidden="true" size={17} />
             </summary>
             <div className="mcp-steps">
+              <h3>Gemini CLI</h3>
               <ol>
                 <li>
                   Copy your Twiggy token below. In the terminal where you’ll
-                  start Codex, set <code>TWIGGY_MCP_TOKEN</code> to that token.
-                  In PowerShell, run these commands and paste it when prompted.
+                  start Gemini CLI, set <code>TWIGGY_MCP_TOKEN</code> to that
+                  token. In PowerShell, run these commands and paste it when
+                  prompted.
                   <pre>
                     <code>{`$twiggyTokenInput = Read-Host "Paste your Twiggy token" -AsSecureString
 $env:TWIGGY_MCP_TOKEN = [System.Net.NetworkCredential]::new("", $twiggyTokenInput).Password`}</code>
                   </pre>
                 </li>
                 <li>
-                  Register the server in the same terminal.
+                  Add this server to <code>~/.gemini/settings.json</code>. If
+                  you already have an <code>mcpServers</code> section, add
+                  <code> twiggy-genie</code> inside it.
                   <pre>
-                    <code>{`codex mcp add twiggy-genie --url "${mcpUrl}" --bearer-token-env-var TWIGGY_MCP_TOKEN`}</code>
+                    <code>
+                      {JSON.stringify(
+                        {
+                          mcpServers: {
+                            "twiggy-genie": {
+                              httpUrl: mcpUrl,
+                              headers: {
+                                Authorization: "Bearer ${TWIGGY_MCP_TOKEN}",
+                              },
+                            },
+                          },
+                        },
+                        null,
+                        2,
+                      )}
+                    </code>
                   </pre>
                 </li>
                 <li>
-                  Run <code>codex mcp list</code> to check the registration,
-                  then start Codex from that terminal.
+                  Run <code>gemini</code> from that terminal, then enter{" "}
+                  <code>/mcp</code> to see the connected tools.
                 </li>
               </ol>
               <a
-                href="https://developers.openai.com/codex/mcp/"
+                href="https://geminicli.com/docs/tools/mcp-server/"
                 target="_blank"
                 rel="noreferrer"
               >
-                Codex setup guide
+                Gemini CLI setup guide
+              </a>
+              <h3>Gemini web app</h3>
+              <p>
+                Twiggy’s browser connection requires Gemini’s OAuth callback to
+                be enabled on the backend. Use Gemini CLI for now.
+              </p>
+              <a
+                href="https://support.google.com/gemini/answer/17209137"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Gemini web app requirements
               </a>
             </div>
           </details>
