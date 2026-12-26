@@ -3,6 +3,7 @@
 !backend/**/*.py
 !backend/*.py
 !backend/requirements.txt
+!requirements.txt
 !data/
 !data/*.json
 **/.env*

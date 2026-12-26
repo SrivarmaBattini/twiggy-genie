@@ -4,7 +4,7 @@ import re
 import time
 
 import jwt
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from fastapi.responses import StreamingResponse
 from fastapi.security import HTTPBearer
 from pydantic import Field
@@ -422,19 +422,25 @@ async def workflow(session, text, state, usage, uid):
 
 @router.post("/api/chat")
 async def chat(
-    turn: Turn, account=Depends(registered_account), credentials=Depends(HTTPBearer())
+    turn: Turn,
+    request: Request,
+    account=Depends(registered_account),
+    credentials=Depends(HTTPBearer()),
 ):
-    return stream_chat(turn, account["id"], credentials.credentials)
+    return stream_chat(turn, account["id"], credentials.credentials, app=request.app)
 
 
 @router.post("/api/eval/chat")
 async def eval_chat(
-    turn: Turn, uid=Depends(evaluation_user), credentials=Depends(HTTPBearer())
+    turn: Turn,
+    request: Request,
+    uid=Depends(evaluation_user),
+    credentials=Depends(HTTPBearer()),
 ):
-    return stream_chat(turn, uid, credentials.credentials)
+    return stream_chat(turn, uid, credentials.credentials, app=request.app)
 
 
-def stream_chat(turn: Turn, uid: str, token: str):
+def stream_chat(turn: Turn, uid: str, token: str, *, app):
     async def stream():
         usage = []
         state = {}
@@ -445,7 +451,7 @@ def stream_chat(turn: Turn, uid: str, token: str):
                 if claim["sub"] != uid:
                     raise Failure("Invalid conversation")
                 state = claim["state"]
-            async with connect(token) as session:
+            async with connect(token, app=app) as session:
                 try:
                     async for line in workflow(session, turn.text, state, usage, uid):
                         obj = json.loads(line[6:])

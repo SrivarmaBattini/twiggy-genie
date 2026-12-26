@@ -5,6 +5,7 @@ from backend.server import actions
 
 
 def test_transport(api, token):
+    url = str(api.base_url).rstrip("/") + "/mcp"
     for auth in ["", "Bearer invalid"]:
         assert api.post("/mcp", headers={"Authorization": auth}).status_code == 401
 
@@ -13,7 +14,7 @@ def test_transport(api, token):
             "/api/eval/token",
             json=dict(city="Bengaluru", diet="veg", allergens=[], budget=5000),
         ).json()["token"]
-        async with connect(token) as s:
+        async with connect(token, url=url) as s:
             tools = (await s.list_tools()).tools
             assert {t.name for t in tools} == set(actions) and len(tools) == 8
             assert all(t.inputSchema and t.outputSchema for t in tools)
@@ -29,7 +30,7 @@ def test_transport(api, token):
             assert (await call("view_cart"))["total"] == 343
             key = (await call("preview_order"))["confirmation_id"]
             assert (await s.call_tool("place_order", {})).isError
-            async with connect(other) as stranger:
+            async with connect(other, url=url) as stranger:
                 assert (await stranger.call_tool("view_cart", {})).structuredContent[
                     "items"
                 ] == []

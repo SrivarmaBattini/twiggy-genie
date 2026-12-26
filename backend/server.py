@@ -35,7 +35,16 @@ mcp = FastMCP(
             "localhost:*",
             "127.0.0.1:*",
             "[::1]:*",
-            *os.getenv("MCP_HOSTS", "").split(","),
+            *(
+                host.strip()
+                for host in os.getenv("MCP_HOSTS", "").split(",")
+                if host.strip()
+            ),
+            *(
+                os.environ[key]
+                for key in ("VERCEL_URL", "VERCEL_PROJECT_PRODUCTION_URL")
+                if os.getenv(key)
+            ),
         ],
         allowed_origins=os.getenv(
             "FRONTEND_ORIGIN", "http://localhost:5173,http://127.0.0.1:5173"

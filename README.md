@@ -37,7 +37,7 @@ Set values in `backend/.env` or the host environment. Only the frontend API orig
 | GEMINI_API_KEY, GEMINI_MODEL | Enable Gemini native function calling. Default model is `gemini-3.8-flash`. Verify access in your account. Without a key the UI identifies Local mode, a limited rule-based parser. |
 | DB_PATH | Writable SQLite file. Default is twiggy.db in the working directory. |
 | DATABASE_URL | Optional private PostgreSQL connection string. Overrides SQLite for server-side storage. |
-| PORT, MCP_URL | Match the Uvicorn port. Genie defaults to loopback on PORT at /mcp. Never direct MCP_URL to an untrusted server because it receives bearer credentials. |
+| PORT, MCP_URL | Local Uvicorn port and optional remote MCP endpoint. Without MCP_URL, Genie makes MCP HTTP requests directly to its FastAPI app. Only configure an MCP_URL you trust because it receives bearer credentials. |
 | FRONTEND_ORIGIN | Exact comma-separated browser origins including scheme, with no trailing slash. Include Inspector origin if using that browser client. |
 | MCP_HOSTS | Additional allowed backend hostnames, comma-separated, including port for nonstandard ports. |
 | CONFIRM_SECONDS, STEP_SECONDS | Positive expiry and simulator intervals, defaults 300 and 60. |
@@ -119,6 +119,10 @@ The first live run on 2026-12-25 was rate limited. It recorded 8/40 passing, wit
 All five benchmark misses were safe declines in cases 5, 15, 20, 29 and 34, where no eligible catalog match exists under the supplied constraints. The runner keeps them as failures under the original criteria. Separate registered-account checks also passed: a customer could order without a budget, a ₹343 item proceeded under ₹400 after approval, and the same item under ₹300 was rejected with an empty cart.
 
 ## Deployment
+
+### Vercel and Supabase staging
+
+Create a Vercel FastAPI project from the repository root and a separate Vite project rooted at `frontend/`. The root `pyproject.toml` points Vercel at `backend.main:app`. Set the backend's private `DATABASE_URL` to the Supabase transaction pooler connection string with TLS. Set a stable `JWT_SECRET`, `GEMINI_API_KEY` and `GEMINI_MODEL` on that backend project. Set its `FRONTEND_ORIGIN` to the exact frontend URL and set the frontend's `VITE_API_URL` to the backend URL. Leave `MCP_URL` unset. Genie uses the local ASGI transport on Vercel and the same authenticated `/mcp` route remains available to external clients.
 
 ### Free staging with a hosted database
 

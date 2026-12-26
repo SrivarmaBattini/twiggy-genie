@@ -1,6 +1,6 @@
 FROM python:3.12-slim
 WORKDIR /app
-COPY backend/requirements.txt .
+COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt && useradd --system --uid 10001 twiggy && mkdir /storage && chown twiggy /storage
 COPY backend/ backend/
 COPY data/*.json data/

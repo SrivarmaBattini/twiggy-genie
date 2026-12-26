@@ -13,6 +13,7 @@ os.environ["DB_PATH"] = tmp.name + "/test.db"
 # The default suite always uses a disposable SQLite file, even with a cloud URL in .env.
 os.environ["DATABASE_URL"] = os.getenv("TWIGGY_TEST_DATABASE_URL", "")
 os.environ["GEMINI_API_KEY"] = ""
+os.environ["MCP_URL"] = ""
 from backend.main import app
 
 
@@ -21,7 +22,6 @@ def api():
     sock = socket.socket()
     sock.bind(("127.0.0.1", 0))
     url = "http://127.0.0.1:" + str(sock.getsockname()[1])
-    os.environ["MCP_URL"] = url + "/mcp"
     server = uvicorn.Server(uvicorn.Config(app, log_level="error"))
     thread = threading.Thread(
         target=server.run, kwargs={"sockets": [sock]}, daemon=True

@@ -13,6 +13,10 @@ from .database import setup
 
 @asynccontextmanager
 async def lifespan(app):
+    if os.getenv("VERCEL") == "1":
+        for name in ("DATABASE_URL", "JWT_SECRET"):
+            if not os.getenv(name):
+                raise RuntimeError(f"{name} must be configured for the hosted backend")
     setup()
     async with server.mcp.session_manager.run():
         yield
