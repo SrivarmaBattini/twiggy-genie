@@ -1,4 +1,5 @@
 const base = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+export const mcpUrl = base.replace(/\/+$/, "") + "/mcp";
 export const auth = () => sessionStorage.getItem("token") || "";
 export async function api(
   path: string,

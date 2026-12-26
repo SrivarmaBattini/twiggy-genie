@@ -18,6 +18,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import Account from "./Profile";
+import McpSetup from "./McpSetup";
 import {
   api,
   auth,
@@ -118,6 +119,8 @@ export default function App() {
             <img src="/favicon.svg" width="41" alt="" />
             Twiggy <em>Genie</em>
           </div>
+          <div className="grow" />
+          <McpSetup signedIn={false} />
         </nav>
       </header>
       <main className="auth-main">
@@ -283,6 +286,7 @@ function OrderingApp({
             <ChevronDown size={15} />
           </button>
           <div className="grow" />
+          <McpSetup signedIn />
           <button className="accountBtn" onClick={() => setMode("Profile")}>
             <UserRound size={18} />
             Profile
