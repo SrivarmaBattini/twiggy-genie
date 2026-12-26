@@ -110,18 +110,22 @@ def register(data: Registration):
     return create(data.profile, data.email.lower(), hasher.hash(data.password))
 
 
-@router.post("/login")
-def login(data: Login):
+def authenticate(data: Login):
     with db() as c:
         r = c.execute(
             "select * from users where email=?", (data.email.lower(),)
         ).fetchone()
     try:
         if r and hasher.verify(r["password"], data.password):
-            return issue(r["id"])
+            return r["id"]
     except VerifyMismatchError:
         pass
     raise HTTPException(401, "Incorrect email or password")
+
+
+@router.post("/login")
+def login(data: Login):
+    return issue(authenticate(data))
 
 
 @router.post("/eval/token")

@@ -21,6 +21,12 @@ SCHEMA = (
         id TEXT PRIMARY KEY, uid TEXT REFERENCES users(id), snapshot TEXT,
         created DOUBLE PRECISION, cancelled INTEGER DEFAULT 0
     )""",
+    """CREATE TABLE IF NOT EXISTS oauth_records (
+        kind TEXT NOT NULL, key TEXT NOT NULL, payload TEXT NOT NULL,
+        expires BIGINT, family TEXT, PRIMARY KEY (kind, key)
+    )""",
+    "CREATE INDEX IF NOT EXISTS oauth_records_family ON oauth_records(family)",
+    "CREATE INDEX IF NOT EXISTS oauth_records_expiry ON oauth_records(expires)",
 )
 
 

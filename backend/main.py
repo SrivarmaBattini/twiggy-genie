@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from . import auth, server
+from . import auth, oauth, server
 from .catalog import dishes, places
 from .chat import router
 from .database import setup
@@ -55,4 +55,5 @@ def health():
 
 
 server.bind(app)
+oauth.bind(app)
 app.include_router(router)

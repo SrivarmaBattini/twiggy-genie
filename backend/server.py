@@ -5,8 +5,10 @@ from inspect import Parameter, Signature
 from fastapi import Depends, HTTPException
 from mcp.server.fastmcp import FastMCP
 from mcp.server.transport_security import TransportSecuritySettings
+from mcp.types import ToolAnnotations
 from starlette.responses import JSONResponse
 
+from . import oauth
 from .auth import current, identify
 from .commerce import (
     Cart,
@@ -89,7 +91,7 @@ class Authenticate:
         self.app = app
 
     async def __call__(self, scope, receive, send):
-        if scope["type"] != "http" or not scope["path"].startswith("/mcp"):
+        if scope["type"] != "http" or scope["path"].rstrip("/") != "/mcp":
             return await self.app(scope, receive, send)
         scheme, _, token = (
             dict(scope["headers"])
@@ -98,12 +100,18 @@ class Authenticate:
             .partition(" ")
         )
         try:
-            key = identity.set(identify(token if scheme.lower() == "bearer" else ""))
+            if scheme.lower() != "bearer":
+                raise HTTPException(401)
+            if token.startswith(oauth.ACCESS_PREFIX):
+                uid = await oauth.identify_access(token)
+            else:
+                uid = identify(token)
+            key = identity.set(uid)
         except HTTPException:
             return await JSONResponse(
                 {"detail": "Bearer token required"},
                 401,
-                headers={"WWW-Authenticate": "Bearer"},
+                headers={"WWW-Authenticate": oauth.challenge(invalid_token=bool(token))},
             )(scope, receive, send)
         try:
             await self.app(scope, receive, send)
@@ -132,7 +140,16 @@ def register(app, name, model, result, description):
         **{k: f.rebuild_annotation() for k, f in model.model_fields.items()},
         "return": result,
     }
-    mcp.add_tool(tool, name=name, description=description, structured_output=True)
+    mcp.add_tool(
+        tool,
+        name=name,
+        description=description,
+        structured_output=True,
+        annotations=ToolAnnotations(
+            readOnlyHint=name in {"search_restaurants", "get_menu", "view_cart", "track_order"},
+        ),
+        meta={"securitySchemes": [{"type": "oauth2", "scopes": [oauth.SCOPE]}]},
+    )
 
     def endpoint(body: model, uid=Depends(current)):
         return execute(uid, name, body)

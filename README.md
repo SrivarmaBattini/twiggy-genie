@@ -124,6 +124,12 @@ All five benchmark misses were safe declines in cases 5, 15, 20, 29 and 34, wher
 
 Create a Vercel FastAPI project from the repository root and a separate Vite project rooted at `frontend/`. The root `pyproject.toml` points Vercel at `backend.main:app`. Set the backend's private `DATABASE_URL` to the Supabase transaction pooler connection string with TLS. Set a stable `JWT_SECRET`, `GEMINI_API_KEY` and `GEMINI_MODEL` on that backend project. Set its `FRONTEND_ORIGIN` to the exact frontend URL and set the frontend's `VITE_API_URL` to the backend URL. Leave `MCP_URL` unset. Genie uses the local ASGI transport on Vercel and the same authenticated `/mcp` route remains available to external clients.
 
+### Connect from ChatGPT on the web
+
+In ChatGPT Plugins, choose **Add custom MCP server**. Use the stable backend HTTPS URL ending in `/mcp` and select **OAuth**. Leave manual client credentials blank to use dynamic client registration. When prompted, sign in to Twiggy Genie and approve the connection. Test with a menu search before trying order tools. The workspace must allow custom plugins.
+
+The OAuth issuer defaults to the Vercel production backend hostname. Set `MCP_OAUTH_ISSUER` to the canonical backend HTTPS origin if you use a custom domain, and include that hostname in `MCP_HOSTS`. For local development the issuer defaults to `http://localhost:8000`. OAuth grants are stored with existing Twiggy data, and access tokens are restricted to the MCP endpoint. Codex can continue connecting with a Twiggy bearer token.
+
 ### Free staging with a hosted database
 
 Use Vercel for the frontend and a Free Docker web service on [Render](https://render.com/docs/free). Free Render services cannot attach persistent disks, so set `DATABASE_URL` to a dedicated PostgreSQL database before deploying. The backend creates a private `twiggy` schema at startup. Keep the connection string in the backend environment. A newly created database starts with no customer accounts. Local SQLite data stays local.
