@@ -4,18 +4,18 @@
 flowchart TD
   Web[React + TypeScript + Tailwind on Vercel] -->|Bearer + SSE| Chat
   Web -->|Profile, live cart, orders| Rest
-  External[External MCP client] -->|Bearer| MCP
-  subgraph Host[Single persistent FastAPI deployment]
+  External[External MCP client] -->|Bearer or OAuth| MCP
+  subgraph Host[FastAPI on Vercel]
     Chat[Chat controller] <--> GeminiClient[Native function planner]
     Chat --> Client[Official MCP client]
-    Client -->|Streamable HTTP| MCP[Stateless /mcp]
+    Client -->|Streamable HTTP over ASGI| MCP[Stateless /mcp]
     MCP --> Services[Commerce and guardrails]
     Rest[REST API] --> Services
     Rest --> Auth[Argon2id and JWT]
     MCP --> Auth
     Chat --> Auth
     Services --> Catalog[Validated catalog in memory]
-    Services --> DB[(SQLite or hosted PostgreSQL)]
+    Services --> DB[(Supabase PostgreSQL on staging)]
     Auth --> DB
     Services --> Clock[Timestamp simulator]
   end
@@ -43,7 +43,7 @@ Travel minutes equal Haversine distance in km divided by 20 km/h times 60. ETA r
 
 ## Identity, state and policies
 
-Registration stores a salted Argon2 password hash. Each evaluation identity is fresh and has no login password. Login and evaluation issue signed short-lived bearer credentials. Every protected REST request validates the JWT and the subject's existence. MCP middleware does this for each HTTP request and resets request-local identity after handling it. MCP sessions supply no identity. The browser holds the bearer in session storage. Use HTTPS, restrict origins and avoid untrusted scripts.
+Registration stores a salted Argon2 password hash. Each evaluation identity is fresh and has no login password. Login and evaluation issue signed short-lived bearer credentials. Every protected REST request validates the JWT and the subject's existence. MCP middleware checks the bearer credential on each request and keeps identity scoped to that request. ChatGPT signs in through OAuth with PKCE. Its access tokens are scoped to MCP, and grants are stored in PostgreSQL. The Twiggy browser holds its sign-in token in session storage.
 
 The database stores one active cart per user as a compact dish-ID-to-quantity map alongside the profile, active rules and cart version. Previews and orders reference the user. Orders preserve purchased names, quantities, prices, delivery details and rules in snapshots. Local SQLite uses `BEGIN IMMEDIATE` transactions. Hosted PostgreSQL uses a private schema and locks the account row while executing cart or order operations, so concurrent requests can't consume the same preview twice.
 
@@ -52,7 +52,7 @@ The effective dietary hierarchy from most restrictive is Jain, veg, eggetarian, 
 ## Agent and approvals
 
 1. The browser submits the user turn and a signed, user-bound context. The controller checks direct confirmation phrases against pending state before model planning. Chat events carry actual tool starts, results, structured cards, response fragments and signed next-turn context.
-2. The official SDK client initializes and discovers the remote tools. For language planning the model receives recent context, relevant profile preferences, current cart, available non-placement schemas and user text. A typed plan distinguishes discovery, menu lookup, cart edits, order requests, tracking and clarification. Common input constraints are also extracted in code. The controller asks a single question when a target is ambiguous. A direct card action can supply a precise ID without model inference.
+2. The official SDK client initializes and discovers the MCP tools. Genie uses the same authenticated endpoint inside the FastAPI app that external clients access over HTTPS. For language planning the model receives recent context, relevant profile preferences, current cart, available non-placement schemas and user text. A typed plan distinguishes discovery, menu lookup, cart edits, order requests, tracking and clarification. Common input constraints are also extracted in code. The controller asks a single question when a target is ambiguous. A direct card action can supply a precise ID without model inference.
 3. The controller searches through MCP and restricts selection to returned dish IDs. With multiple candidates the configured model selects via a native function call. Local mode uses the first sorted result. A cart edit followed by preview is automatic for an explicit order request. Tool errors stop that workflow. The browser refreshes the authoritative cart and orders, with seven-second polling while idle.
 4. Preview validates the whole cart and stores a random single-use ID with owner, version, complete snapshot, creation and expiry. A new preview supersedes the previous one. Cart changes remove the preview. Profile and price changes also invalidate snapshot equality. The signed chat state carries the reference to the displayed preview. Changing the text or state cannot create a valid backend confirmation.
 5. Only the trusted confirmation branch calls place_order. The model has no placement operation or approval argument. For a total above ₹2,000 the first approved call records a fresh challenge. A second user turn returns that challenge to the server. External clients must present the same two prompts when applicable. A preview ID establishes that a preview exists. Neither the ID nor an external client call proves a human saw or approved it.
@@ -66,4 +66,8 @@ The runner reads every supplied intent, creates isolated profiles, streams chat 
 
 The first local run matched the single word “biryani” in “chicken biryani for two” and selected mutton. The parser now builds multi-word phrases from catalog names and prefers longer matches. The evaluator checks both the dish and quantity. The resulting 35/40 run includes genuine unavailable outcomes detailed in the README. The high-value path is tested independently with six D0001 items costing ₹2,058.
 
-The controlled planner can still misunderstand free text. Keep mandatory allergies and diet in the authenticated profile. Search preferences can narrow subsequent chat turns. Reloading starts a new conversation while persisted cart limits remain. Model inference, cloud ingress, container startup and third-party assistant compatibility require separate live verification. The deployment uses Vercel for static assets and a Python host for REST, SSE and MCP. Cloud data can live on an attached SQLite disk or in hosted PostgreSQL.
+The planner can still misunderstand free text. Keep mandatory allergies and diet in the authenticated profile. Search preferences can narrow subsequent chat turns. Reloading starts a new conversation while persisted cart limits remain.
+
+## Deployment
+
+Vercel serves the Vite frontend and runs FastAPI for REST, chat streaming, and MCP. Supabase PostgreSQL stores staging accounts, carts, previews, orders, and OAuth grants in a private schema. Local development uses SQLite. Keeping staging state in PostgreSQL lets serverless instances share cart and order data and lets those records survive a redeploy. This adds a hosted database dependency, so its availability matters during judging.

@@ -2,6 +2,43 @@
 
 Twiggy is a simulated food-ordering service for six Indian cities. Use the React chat or an authenticated MCP client to search the supplied catalog, build a single-restaurant cart, approve a preview and follow an order. There are no payments or real deliveries.
 
+- **Live app** · [Twiggy Genie](https://twiggy-genie-staging.vercel.app/)
+- **MCP server** · [Streamable HTTP endpoint](https://twiggy-genie-api-staging.vercel.app/mcp)
+- **Backend** · [Health check](https://twiggy-genie-api-staging.vercel.app/health) · [API docs](https://twiggy-genie-api-staging.vercel.app/docs)
+
+## Test login for judges
+
+1. Open the live app in an incognito window and choose **Create account**.
+2. Use a unique test email such as `judge-your-initials-001@example.com` and a password of your choice. Select **Bengaluru** and **veg**. Signup needs no email verification.
+3. Sign in with those details. Ask Genie to **Add D0001**. Give a fictional delivery address if prompted, review the ₹343 preview, and reply **Yes, place it**. The order appears in the cart panel. Each judge gets a separate cart and orders.
+
+For automated or MCP testing, request a fresh evaluator token. This endpoint works without a web login.
+
+```bash
+curl -fsS https://twiggy-genie-api-staging.vercel.app/api/eval/token \
+  -H 'Content-Type: application/json' \
+  -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
+```
+
+The response contains `token`. Send it as `Authorization: Bearer <token>` to the live MCP server. Running the command again creates a separate test identity.
+
+## Feature status
+
+| Feature | Status |
+|---|---|
+| Accounts and profile | Signup, sign-in, city, diet, allergens, and optional delivery address work on staging. |
+| Catalog and checkout | 120 restaurants and 3,000 dishes. Cart, optional budget, address prompt, preview, confirmation, tracking, and cancellation are implemented. Orders are simulated. |
+| Genie and MCP | Live Gemini chat and all eight required MCP tools verified. The browser guide covers ChatGPT, Claude, Gemini CLI, and other HTTP clients. |
+| Evaluation | The recorded Gemini run passed 35 of 40 intents with zero detected constraint violations. See the results below for the five misses. |
+| Known limits | Password reset is pending. Gemini web OAuth requires a Google callback to be enabled. |
+
+## AI usage log
+
+| Where AI was used | What it did | How the result was checked |
+|---|---|---|
+| Development with OpenAI Codex | Assisted with React and FastAPI implementation, debugging, tests, deployment, and documentation. | Ran the test suite and frontend build, exercised the live APIs and MCP tools, and checked the live app in Chrome Incognito. |
+| Runtime with Gemini 3.1 Flash-Lite | Interprets chat requests and selects from eligible catalog results. | The backend checks dietary, allergen, budget, and checkout rules. The real-model evaluation covered 40 intents. |
+
 ## Run locally
 
 Use Python 3.10+ and Node 22.21 or compatible. From the repository root on Windows, run the following in PowerShell.
@@ -84,7 +121,7 @@ Set-Location frontend
 npm.cmd run build
 ```
 
-The MCP test starts a real loopback Uvicorn server, connects the official Python SDK client, discovers and exercises all eight tools and checks authentication, isolation and reuse. The full suite uses temporary SQLite and controlled planner fixtures. Verified locally with 25 tests passing and a successful production frontend build. FastAPI emitted an upstream OpenTelemetry deprecation warning.
+The MCP test starts a real loopback Uvicorn server, connects the official Python SDK client, discovers and exercises all eight tools and checks authentication, isolation and reuse. The full suite uses temporary SQLite and controlled planner fixtures. On December 27, 2026, all 36 tests passed and the frontend production build succeeded. Live staging checks also passed for signup, login, Gemini chat, the evaluation-token contract, all eight MCP tools, and order confirmation.
 
 ### Evaluation
 
@@ -130,23 +167,7 @@ In ChatGPT Plugins, choose **Add custom MCP server**. Use the stable backend HTT
 
 The OAuth issuer defaults to the Vercel production backend hostname. Set `MCP_OAUTH_ISSUER` to the canonical backend HTTPS origin if you use a custom domain, and include that hostname in `MCP_HOSTS`. For local development the issuer defaults to `http://localhost:8000`. OAuth grants are stored with existing Twiggy data, and access tokens are restricted to the MCP endpoint. Codex can continue connecting with a Twiggy bearer token.
 
-### Free staging with a hosted database
-
-Use Vercel for the frontend and a Free Docker web service on [Render](https://render.com/docs/free). Free Render services cannot attach persistent disks, so set `DATABASE_URL` to a dedicated PostgreSQL database before deploying. The backend creates a private `twiggy` schema at startup. Keep the connection string in the backend environment. A newly created database starts with no customer accounts. Local SQLite data stays local.
-
-Use either [Supabase Free](https://supabase.com/pricing) with its [Postgres pooler connection string](https://supabase.com/docs/guides/database/connecting-to-postgres), or a Render Free PostgreSQL database for staging that lasts up to 30 days. For Supabase, the Session pooler is suitable for this long-running backend and offers an IPv4 endpoint. Use the database connection string with TLS, rather than a Supabase API key. Free hosting limits and Gemini usage are separate. Verify the same test account, cart and order ID after restarting Render.
-
-### Paid staging with a SQLite disk
-
-Use a single persistent Linux Docker backend with HTTPS. On [Render](https://render.com/docs/disks), create a Docker web service from the repository root and attach a persistent disk at `/storage`. Render requires a paid service for a disk. Verify that the mounted path is writable by the container user, UID 10001, and set `DB_PATH=/storage/twiggy.db`. Run one replica and one worker. A fresh disk starts with an empty account database. Keep local and cloud accounts separate unless you explicitly migrate them through a private backup. Back up the cloud database to separately retained storage and test restoration.
-
-### Backend settings for either setup
-
-Set a stable, private `JWT_SECRET` and `GEMINI_API_KEY` in the backend's environment settings. Set `GEMINI_MODEL`, `MCP_HOSTS` to the backend hostname, and `FRONTEND_ORIGIN` to the exact frontend origin. Let the host configure `PORT`. Preserve the Host and Authorization headers, allow POST/GET/DELETE at `/mcp`, and disable proxy buffering for `/api/chat` and `/api/eval/chat`. Configure the health check at `/health`. Keep `/api/eval/token` accessible for competition testing and apply host rate limits to account creation, evaluation token creation and Gemini usage. Check that a registered test account, cart and order survive a backend restart before sharing the public URLs.
-
-### Frontend for either backend setup
-
-Import `frontend/` as the [Vercel Vite](https://vercel.com/docs/frameworks/frontend/vite) project root. Configure `VITE_API_URL` with the HTTPS backend origin, build with `npm run build` and publish `dist`. Add the Vercel origin to backend CORS. The frontend requests account data from the backend and holds the sign-in token in the browser. Email, password hashes, profiles, carts and orders live in the configured backend database. Keep `.env`, database files and credentials out of Git. The container image and public deployment remain unverified.
+The staging backend uses `gemini-3.1-flash-lite`. Staging accounts and orders live in Supabase and survive a backend redeploy. Local accounts use SQLite and are separate. Keep `.env`, database files and credentials out of Git.
 
 Integration references include the [MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk), [Gemini function calling](https://ai.google.dev/gemini-api/docs/function-calling), [Gemini models](https://ai.google.dev/gemini-api/docs/models), [FastAPI bearer authentication](https://fastapi.tiangolo.com/tutorial/security/oauth2-jwt/) and [Tailwind with Vite](https://tailwindcss.com/docs/installation/using-vite).
 
