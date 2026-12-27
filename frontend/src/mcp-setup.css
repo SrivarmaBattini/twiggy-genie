@@ -150,7 +150,8 @@
   background: #f5f5f4;
 }
 
-.mcp-steps a {
+.mcp-steps a,
+.mcp-credentials a {
   color: #9a3412;
   text-decoration: underline;
   text-underline-offset: 2px;

@@ -12,7 +12,6 @@ import {
   Timer,
   Plus,
   Minus,
-  Check,
   X,
   ShieldCheck,
   Sparkles,
@@ -25,6 +24,7 @@ import {
   money,
   stream,
   type Cart,
+  type ChatAction,
   type Item,
   type Order,
   type Profile,
@@ -70,10 +70,10 @@ type Message = {
   user?: string;
   text?: string;
   error?: string;
-  trace?: { name: string; ok?: boolean; total?: number; matches?: number }[];
   dishes?: Item[];
   restaurants?: { id: string; name: string; cuisine: string; rating: number }[];
   confirmation_required?: Cart & { again?: boolean; delivery_address?: string };
+  cart_switch_required?: { version: number };
   order?: Order;
 };
 function Summary({ cart }: { cart: Cart }) {
@@ -209,21 +209,25 @@ function OrderingApp({
   }, [messages]);
   const preview = messages.at(-1)?.confirmation_required;
   const pending = preview && preview.version === cart.version;
-  async function send(text: string) {
-    if (!text.trim() || busy) return;
+  async function send(
+    input: string | ChatAction,
+    displayText = typeof input === "string" ? input : "",
+  ) {
+    if (!displayText.trim() || busy) return;
     toggle(false);
     loading(true);
     type("");
     fail("");
-    const msg: Message = { text: "", trace: [] };
-    const next = [...messages, { user: text }];
+    const msg: Message = { text: "" };
+    const next = [...messages, { user: displayText }];
     show([...next, msg]);
     try {
-      await stream(text, context.current, (kind, d) => {
+      const turn =
+        typeof input === "string" ? { text: input } : { action: input };
+      await stream(turn, context.current, (kind, d) => {
+        if (kind === "tool_start" || kind === "tool_result") return;
         if (kind === "done") context.current = d.context;
         if (kind === "message_delta") msg.text += d;
-        if (kind === "tool_start") msg.trace!.push({ name: d });
-        if (kind === "tool_result") msg.trace![msg.trace!.length - 1] = d;
         if (kind === "cart_update") setCart(d);
         if (kind === "delivery_address")
           setProfile((current) => ({ ...current, address: d }));
@@ -232,6 +236,7 @@ function OrderingApp({
             "dishes",
             "restaurants",
             "confirmation_required",
+            "cart_switch_required",
             "error",
             "order",
           ].includes(kind)
@@ -270,8 +275,14 @@ function OrderingApp({
     }
   }
   const count = cart.items.reduce((a, i) => a + i.quantity, 0);
-  const approve = () =>
-    send(preview?.again ? "Confirm again" : "Yes, place it");
+  const approve = () => {
+    if (preview) {
+      void send(
+        { kind: "place_order", cart_version: preview.version },
+        preview.again ? "Confirm again" : "Place order",
+      );
+    }
+  };
   return (
     <>
       <header>
@@ -331,7 +342,22 @@ function OrderingApp({
                 <p>Tell me your taste, budget, or dietary needs.</p>
                 <div className="suggestions">
                   {prompts.map(([Icon, title, sub, prompt, color]) => (
-                    <button key={title} onClick={() => send(prompt)}>
+                    <button
+                      key={title}
+                      onClick={() =>
+                        send(
+                          {
+                            kind: "search",
+                            query: prompt,
+                            mode:
+                              title === "Restaurants nearby"
+                                ? "restaurants"
+                                : "search",
+                          },
+                          prompt,
+                        )
+                      }
+                    >
                       <span className={"tile " + color}>
                         <Icon size={22} />
                       </span>
@@ -354,30 +380,6 @@ function OrderingApp({
                   <article key={i}>
                     <img src="/favicon.svg" alt="Genie" width="30" />
                     <div className="answer">
-                      {!!m.trace?.length && (
-                        <div className="trace">
-                          {m.trace.map((t, j) => (
-                            <span
-                              key={j}
-                              className={t.ok === false ? "error" : ""}
-                            >
-                              {t.ok ? (
-                                <Check size={14} />
-                              ) : t.ok === false ? (
-                                <X size={14} />
-                              ) : (
-                                "…"
-                              )}
-                              {t.name}
-                              {t.total != null
-                                ? " · " + money(t.total)
-                                : t.matches != null
-                                  ? " · " + t.matches
-                                  : ""}
-                            </span>
-                          ))}
-                        </div>
-                      )}
                       {m.text ||
                         (!m.error && busy && i === messages.length - 1
                           ? "Working…"
@@ -399,10 +401,22 @@ function OrderingApp({
                                 ? " · Contains " + d.allergens.join(", ")
                                 : ""}
                             </small>
+                            {cart.items.length > 0 &&
+                              cart.items[0].restaurant_id !==
+                                d.restaurant_id && (
+                                <small>
+                                  From a different restaurant than your cart
+                                </small>
+                              )}
                           </div>
                           <button
                             className="link"
-                            onClick={() => send("Add " + d.id)}
+                            onClick={() =>
+                              send(
+                                { kind: "add_item", dish_id: d.id },
+                                "Add " + d.name,
+                              )
+                            }
                           >
                             + Add
                           </button>
@@ -412,7 +426,9 @@ function OrderingApp({
                         <button
                           className="result between w-full text-left"
                           key={r.id}
-                          onClick={() => send("Menu " + r.id)}
+                          onClick={() =>
+                            send("Menu " + r.id, "Show the menu for " + r.name)
+                          }
                         >
                           <span>
                             <b>{r.name}</b>
@@ -423,6 +439,42 @@ function OrderingApp({
                           <span className="link">Menu →</span>
                         </button>
                       ))}
+                      {m.cart_switch_required &&
+                        m === messages.at(-1) &&
+                        m.cart_switch_required.version === cart.version && (
+                          <div className="flex flex-wrap gap-2">
+                            <button
+                              className="primary"
+                              disabled={busy}
+                              onClick={() =>
+                                send(
+                                  {
+                                    kind: "replace_cart",
+                                    cart_version: cart.version,
+                                  },
+                                  "Replace cart",
+                                )
+                              }
+                            >
+                              Replace cart
+                            </button>
+                            <button
+                              className="link"
+                              disabled={busy}
+                              onClick={() =>
+                                send(
+                                  {
+                                    kind: "keep_cart",
+                                    cart_version: cart.version,
+                                  },
+                                  "Keep current cart",
+                                )
+                              }
+                            >
+                              Keep current cart
+                            </button>
+                          </div>
+                        )}
                       {m.confirmation_required && (
                         <div className="result">
                           {!m.confirmation_required.again && (
@@ -555,7 +607,9 @@ function OrderingApp({
                       className="primary"
                       disabled={busy}
                       onClick={() =>
-                        pending ? approve() : send("Preview cart")
+                        pending
+                          ? approve()
+                          : send({ kind: "preview_cart" }, "Preview cart")
                       }
                     >
                       {pending

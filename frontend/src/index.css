@@ -47,8 +47,6 @@ nav,
 .status,
 .delivery,
 .qty,
-.trace,
-.trace span,
 .composer small {
   display: flex;
   align-items: center;
@@ -139,8 +137,7 @@ h3 {
   font-weight: 650;
 }
 .status,
-.success,
-.trace svg {
+.success {
   color: #15803d;
 }
 .status {
@@ -384,8 +381,7 @@ select {
   color: #b83f05;
   white-space: nowrap;
 }
-.error,
-.trace .error svg {
+.error {
   color: #dc2626;
 }
 .warning {
@@ -411,18 +407,6 @@ article {
   width: min(100%, 560px);
   min-width: 0;
   overflow-wrap: anywhere;
-}
-.trace {
-  flex-wrap: wrap;
-  margin-bottom: 9px;
-  font: 12px monospace;
-  color: #57534e;
-}
-.trace span {
-  gap: 4px;
-  background: #fafaf9;
-  padding: 5px;
-  border-radius: 6px;
 }
 .result {
   font-size: 14px;

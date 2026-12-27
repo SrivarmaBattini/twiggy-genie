@@ -1,6 +1,6 @@
 import { useId, useRef, useState } from "react";
 import { ChevronDown, Copy, Plug, X } from "lucide-react";
-import { auth, mcpUrl } from "./api";
+import { auth, mcpUrl, mcpUsesCurrentSession } from "./api";
 import "./mcp-setup.css";
 
 export default function McpSetup({ signedIn }: { signedIn: boolean }) {
@@ -240,7 +240,19 @@ $env:TWIGGY_MCP_TOKEN = [System.Net.NetworkCredential]::new("", $twiggyTokenInpu
               hours after sign-in. Use it only in a trusted personal client’s
               credential field.
             </p>
-            {signedIn ? (
+            {!mcpUsesCurrentSession ? (
+              <small>
+                Get your token from{" "}
+                <a
+                  href="https://twiggy-genie-staging.vercel.app/"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Twiggy Genie staging
+                </a>
+                . Sign in there and open MCP setup.
+              </small>
+            ) : signedIn ? (
               <button
                 type="button"
                 className="mcp-copy"

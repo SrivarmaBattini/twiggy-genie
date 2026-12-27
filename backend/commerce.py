@@ -22,6 +22,7 @@ class Rules(Strict):
 
 class Search(Rules):
     city: City | None = None
+    veg_type: Literal["veg", "egg", "nonveg"] | None = None
     query: str = ""
     cuisine: str = ""
     restaurant_id: str = ""
@@ -46,8 +47,9 @@ class Menu(Search):
 class Edit(Rules):
     dish_id: str
     quantity: Count = 1
-    operation: Literal["add", "update", "remove", "replace"] = "add"
+    operation: Literal["add", "update", "remove", "replace", "replace_cart"] = "add"
     replace_id: str = ""
+    expected_version: int | None = Field(None, ge=0)
 
 
 class Place(Strict):
@@ -177,6 +179,8 @@ def search(q, cart, p, rules):
         r = places[d.restaurant_id]
         if (
             r.city != p.city
+            or q.veg_type is not None
+            and d.veg_type != q.veg_type
             or q.city
             and q.city != r.city
             or q.restaurant_id
@@ -286,6 +290,15 @@ def execute(uid, name, q):
 
         if isinstance(q, Edit):
             k = q.dish_id
+            if q.operation == "replace_cart":
+                check(
+                    q.expected_version == v,
+                    "Your cart changed. Add the new dish again to review the replacement.",
+                )
+                replacement = {k: q.quantity}
+                result = summarize(replacement, p, rules, v + 1)
+                save(replacement, rules)
+                return result
             if q.operation == "replace":
                 check(q.replace_id in cart, "Select a dish to replace")
                 del cart[q.replace_id]

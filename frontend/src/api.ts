@@ -1,5 +1,7 @@
 const base = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
-export const mcpUrl = base.replace(/\/+$/, "") + "/mcp";
+export const mcpUrl = "https://twiggy-genie-api-staging.vercel.app/mcp";
+export const mcpUsesCurrentSession =
+  base.replace(/\/+$/, "") === new URL(mcpUrl).origin;
 export const auth = () => sessionStorage.getItem("token") || "";
 export async function api(
   path: string,
@@ -31,12 +33,21 @@ export async function api(
   }
   return path === "chat" ? r : await r.json();
 }
+export type ChatAction =
+  | { kind: "search"; query: string; mode: "search" | "restaurants" }
+  | { kind: "add_item"; dish_id: string }
+  | { kind: "preview_cart" }
+  | {
+      kind: "replace_cart" | "keep_cart" | "place_order";
+      cart_version: number;
+    };
+
 export async function stream(
-  text: string,
+  turn: { text: string } | { action: ChatAction },
   context: string,
   onEvent: (type: string, data: any) => void,
 ) {
-  const r: Response = await api("chat", { text, context });
+  const r: Response = await api("chat", { ...turn, context });
   const reader = r.body!.pipeThrough(new TextDecoderStream()).getReader();
   let buf = "";
   while (true) {

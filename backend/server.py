@@ -68,7 +68,8 @@ actions = {
     "add_to_cart": (
         Edit,
         Cart,
-        "Add, update absolute quantity, remove, or replace replace_id with dish_id. Supply active constraints.",
+        "Add, update absolute quantity, remove, or replace replace_id with dish_id. "
+        "Use replace_cart only after the user agrees to replace the whole cart, and send expected_version from view_cart.",
     ),
     "view_cart": (Strict, Cart, "Read current cart, constraints, total and ETA."),
     "preview_order": (
@@ -111,7 +112,9 @@ class Authenticate:
             return await JSONResponse(
                 {"detail": "Bearer token required"},
                 401,
-                headers={"WWW-Authenticate": oauth.challenge(invalid_token=bool(token))},
+                headers={
+                    "WWW-Authenticate": oauth.challenge(invalid_token=bool(token))
+                },
             )(scope, receive, send)
         try:
             await self.app(scope, receive, send)
@@ -146,7 +149,8 @@ def register(app, name, model, result, description):
         description=description,
         structured_output=True,
         annotations=ToolAnnotations(
-            readOnlyHint=name in {"search_restaurants", "get_menu", "view_cart", "track_order"},
+            readOnlyHint=name
+            in {"search_restaurants", "get_menu", "view_cart", "track_order"},
         ),
         meta={"securitySchemes": [{"type": "oauth2", "scopes": [oauth.SCOPE]}]},
     )
