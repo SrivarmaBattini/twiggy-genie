@@ -5,8 +5,960 @@ import httpx
 import jwt
 import pytest
 
-from backend import planner
+from backend import planner, replies
 from backend.auth import secret
+
+
+def test_cart_add_and_remove_resolve_kung_pao_variants(api, monkeypatch):
+    async def wrong_plan(*args):
+        return {"action": "order", "query": "D0069", "quantity": 1}
+
+    monkeypatch.setenv("GEMINI_API_KEY", "fixture")
+    monkeypatch.setattr(planner, "invoke", wrong_plan)
+    token = (
+        api.post(
+            "/api/eval/token",
+            json={"city": "Delhi", "diet": "nonveg", "allergens": [], "budget": 3000},
+        )
+        .raise_for_status()
+        .json()["token"]
+    )
+    headers = {"Authorization": f"Bearer {token}"}
+    context = ""
+
+    def chat(text):
+        nonlocal context
+        response = api.post(
+            "/api/eval/chat", headers=headers, json={"text": text, "context": context}
+        ).raise_for_status()
+        events = [json.loads(line[6:]) for line in response.text.splitlines() if line]
+        assert all(event["type"] != "error" for event in events)
+        context = events[-1]["data"]["context"]
+        return {event["type"]: event["data"] for event in events}, "".join(
+            event["data"] for event in events if event["type"] == "message_delta"
+        )
+
+    def cart():
+        return {
+            item["id"]: item["quantity"]
+            for item in api.post("/api/view_cart", headers=headers, json={})
+            .raise_for_status()
+            .json()["items"]
+        }
+
+    choice, reply = chat("Add Kung Pao Chicken")
+    assert "Which Kung Pao Chicken option" in reply
+    assert {item["name"] for item in choice["dishes"]} >= {
+        "Kung Pao Chicken",
+        "Kung Pao Chicken (Special)",
+    }
+    assert cart() == {}
+    chat("Add 2 Kung Pao Chicken from Royal Point 3")
+    assert cart() == {"D0052": 2}
+    chat("Add Kung Pao Chicken special")
+    chat("Add Kung Pao Chicken (Large)")
+    assert cart() == {"D0052": 2, "D0069": 1, "D0064": 1}
+
+    chat("Remove one Kung Pao Chicken from my cart")
+    assert cart() == {"D0052": 1, "D0069": 1, "D0064": 1}
+    chat("Remove Kung Pao Chicken Special")
+    assert cart() == {"D0052": 1, "D0064": 1}
+    chat("Remove Kung Pao Chicken (Special)")
+    assert cart() == {"D0052": 1, "D0064": 1}
+    chat("Remove Kung Pao Chicken")
+    assert cart() == {"D0064": 1}
+    chat("Remove Kung Pao Chicken")
+    assert cart() == {}
+
+
+@pytest.mark.parametrize("use_model", [False, True], ids=["local", "gemini"])
+def test_chaat_dishes_rated_strictly_above_four(api, monkeypatch, use_model):
+    if use_model:
+
+        async def draft(name, properties, payload, usage):
+            return {"action": "search", "query": "chaat dish", "min_rating": 4}
+
+        monkeypatch.setenv("GEMINI_API_KEY", "fixture")
+        monkeypatch.setattr(planner, "invoke", draft)
+    token = (
+        api.post(
+            "/api/eval/token",
+            json={"city": "Delhi", "diet": "veg", "allergens": [], "budget": 1000},
+        )
+        .raise_for_status()
+        .json()["token"]
+    )
+    headers = {"Authorization": f"Bearer {token}"}
+    result = api.post(
+        "/api/eval/chat",
+        headers=headers,
+        json={"text": "Find chaat dishes rated more than 4"},
+    ).raise_for_status()
+    events = [json.loads(line[6:]) for line in result.text.splitlines() if line]
+    dishes = next(e["data"] for e in events if e["type"] == "dishes")
+    assert dishes and all(dish["rating"] > 4 for dish in dishes)
+    assert any("pani puri" in dish["name"].lower() for dish in dishes)
+    assert all(
+        any(name in dish["name"].lower() for name in planner.CHAAT_QUERIES)
+        for dish in dishes
+    )
+    assert (
+        api.post("/api/view_cart", json={}, headers=headers)
+        .raise_for_status()
+        .json()["items"]
+        == []
+    )
+
+
+@pytest.mark.parametrize(
+    ("message", "action", "dish_type", "rendered", "accepted"),
+    [
+        (
+            "Show restaurants near me",
+            "restaurants",
+            None,
+            "Here are restaurants in Delhi.",
+            True,
+        ),
+        (
+            "Show restaurants near me",
+            "restaurants",
+            None,
+            "Here are non-veg restaurants in Delhi.",
+            False,
+        ),
+        (
+            "Find Chilli Paneer",
+            "search",
+            None,
+            "Chilli Paneer matches your non-vegetarian filter.",
+            False,
+        ),
+        (
+            "Find non-veg dishes",
+            "search",
+            "non-vegetarian",
+            "Here are non-vegetarian dishes in Delhi.",
+            True,
+        ),
+    ],
+)
+def test_gemini_distinguishes_dish_type_from_profile_diet(
+    api, monkeypatch, message, action, dish_type, rendered, accepted
+):
+    async def plan_diet(*args):
+        return {
+            "action": action,
+            "query": "chilli paneer" if message == "Find Chilli Paneer" else "",
+        }
+
+    async def render(body, usage, *, optional):
+        payload = json.loads(body["contents"][0]["parts"][0]["text"])
+        assert payload["filters"]["dietary_restriction"] is None
+        assert payload["filters"]["dish_type"] == dish_type
+        if message == "Find Chilli Paneer":
+            assert all(
+                item["dish_type"] == "vegetarian" for item in payload["examples"]
+            )
+        if dish_type:
+            assert all(item["dish_type"] == dish_type for item in payload["examples"])
+        return {
+            "candidates": [
+                {"finishReason": "STOP", "content": {"parts": [{"text": rendered}]}}
+            ]
+        }
+
+    monkeypatch.setenv("GEMINI_API_KEY", "fixture")
+    monkeypatch.setenv("GENIE_REPLY_MODE", "gemini")
+    monkeypatch.setattr(planner, "invoke", plan_diet)
+    monkeypatch.setattr(replies, "generate_content", render)
+    token = (
+        api.post(
+            "/api/eval/token",
+            json={"city": "Delhi", "diet": "nonveg", "allergens": [], "budget": 600},
+        )
+        .raise_for_status()
+        .json()["token"]
+    )
+    response = api.post(
+        "/api/eval/chat",
+        json={"text": message},
+        headers={"Authorization": f"Bearer {token}"},
+    ).raise_for_status()
+    events = [json.loads(line[6:]) for line in response.text.splitlines() if line]
+    assert any(
+        e["type"] == ("restaurants" if action == "restaurants" else "dishes")
+        for e in events
+    )
+    assert events[-1]["data"]["reply_source"] == ("gemini" if accepted else None)
+    assert events[-1]["data"]["provider_error"] is not accepted
+    assert all(e["type"] != "error" for e in events)
+
+
+def test_default_mode_has_gemini_write_the_clarification(api, monkeypatch):
+    async def plan_dosa(*args):
+        return {"action": "search", "query": "dosa"}
+
+    async def write_clarification(body, usage, *, optional):
+        assert optional and "tools" not in body
+        payload = json.loads(body["contents"][0]["parts"][0]["text"])
+        assert (
+            "Would you like to see dishes or restaurants?" in payload["verified_reply"]
+        )
+        assert payload["tool_outcomes"]["restaurants"]["examples"]
+        return {
+            "candidates": [
+                {
+                    "finishReason": "STOP",
+                    "content": {
+                        "parts": [
+                            {
+                                "text": "Did you mean dosa dishes or restaurants with dosa in their name?"
+                            }
+                        ]
+                    },
+                }
+            ]
+        }
+
+    monkeypatch.delenv("GENIE_REPLY_MODE", raising=False)
+    monkeypatch.setenv("GEMINI_API_KEY", "fixture")
+    monkeypatch.setattr(planner, "invoke", plan_dosa)
+    monkeypatch.setattr(replies, "generate_content", write_clarification)
+    token = (
+        api.post(
+            "/api/eval/token",
+            json={"city": "Bengaluru", "diet": "veg", "allergens": [], "budget": 500},
+        )
+        .raise_for_status()
+        .json()["token"]
+    )
+    response = api.post(
+        "/api/eval/chat",
+        headers={"Authorization": f"Bearer {token}"},
+        json={"text": "Find dosa"},
+    ).raise_for_status()
+    events = [json.loads(line[6:]) for line in response.text.splitlines() if line]
+    assert events[-1]["data"]["reply_source"] == "gemini"
+    assert "".join(
+        e["data"] for e in events if e["type"] == "message_delta"
+    ).strip() == ("Did you mean dosa dishes or restaurants with dosa in their name?")
+
+
+def test_dish_restaurant_disambiguation_uses_catalog(api, token, monkeypatch):
+    async def misclassified_plan(name, properties, payload, usage):
+        text = payload["request"]
+        if text == "Show me restaurants near me":
+            return {"action": "search", "query": "dishes"}
+        return {"action": "search", "query": "dosa"}
+
+    monkeypatch.setenv("GEMINI_API_KEY", "fixture")
+    monkeypatch.setattr(planner, "invoke", misclassified_plan)
+    headers = {"Authorization": f"Bearer {token}"}
+
+    def chat(text, context=""):
+        response = api.post(
+            "/api/eval/chat", headers=headers, json={"text": text, "context": context}
+        ).raise_for_status()
+        events = [json.loads(line[6:]) for line in response.text.splitlines() if line]
+        assert [e["data"] for e in events if e["type"] == "tool_start"] == [
+            "search_restaurants"
+        ]
+        return {e["type"]: e["data"] for e in events}, "".join(
+            e["data"] for e in events if e["type"] == "message_delta"
+        )
+
+    named, _ = chat("Show me restaurants near me")
+    assert named["restaurants"] and "dishes" not in named
+    ambiguous, reply = chat("Find dosa")
+    assert ambiguous["restaurants"]
+    assert "Would you like to see dishes or restaurants?" in reply
+    context = ambiguous["done"]["context"]
+
+    food, _ = chat("dishes", context)
+    assert food["dishes"] and all("dosa" in d["name"].lower() for d in food["dishes"])
+    assert "restaurants" not in food
+    venues, _ = chat("restaurants", context)
+    assert venues["restaurants"] and all(
+        "dosa" in r["name"].lower() for r in venues["restaurants"]
+    )
+    assert "dishes" not in venues
+
+    name = venues["restaurants"][0]["name"]
+    match, _ = chat(f"Tell me about {name}")
+    assert [restaurant["name"] for restaurant in match["restaurants"]] == [name]
+    assert api.post("/api/view_cart", json={}, headers=headers).json()["items"] == []
+    assert api.get("/api/orders", headers=headers).json() == []
+
+
+@pytest.mark.parametrize("use_gemini", [False, True], ids=["local", "gemini"])
+def test_searches_each_dish_in_an_or_request(api, monkeypatch, use_gemini):
+    if use_gemini:
+
+        async def draft(name, properties, payload, usage):
+            assert name == "plan"
+            message = payload["request"]
+            query = "roti naan" if "naan" in message else "pav bhaji chilli paneer"
+            return {"action": "search", "query": query}
+
+        monkeypatch.setenv("GEMINI_API_KEY", "fixture")
+        monkeypatch.setattr(planner, "invoke", draft)
+    token = (
+        api.post(
+            "/api/eval/token",
+            json={"city": "Delhi", "diet": "veg", "allergens": [], "budget": 500},
+        )
+        .raise_for_status()
+        .json()["token"]
+    )
+    headers = {"Authorization": f"Bearer {token}"}
+
+    def chat(text):
+        response = api.post(
+            "/api/eval/chat", headers=headers, json={"text": text}
+        ).raise_for_status()
+        events = [json.loads(line[6:]) for line in response.text.splitlines() if line]
+        assert [e["data"] for e in events if e["type"] == "tool_start"] == [
+            "search_restaurants"
+        ]
+        return {e["type"]: e["data"] for e in events}, "".join(
+            e["data"] for e in events if e["type"] == "message_delta"
+        )
+
+    missing, reply = chat(
+        "can you check recent chat do we have any roti or naan options"
+    )
+    assert "dishes" not in missing and "“roti” or “naan”" in reply
+    found, _ = chat("find pav bhaji or chilli paneer under ₹400")
+    hits = found["dishes"]
+    assert any("Pav Bhaji" in item["name"] for item in hits)
+    assert any("Chilli Paneer" in item["name"] for item in hits)
+    assert all(item["price"] <= 400 for item in hits)
+    assert api.post("/api/view_cart", json={}, headers=headers).json()["items"] == []
+
+
+def test_gemini_menu_reply_uses_structured_results_without_template(api, monkeypatch):
+    async def render(body, usage, *, optional):
+        facts = json.loads(body["contents"][0]["parts"][0]["text"])
+        assert optional and "verified_reply" not in facts and "tools" not in body
+        assert facts["request"] == "Show the menu for Dosa Cafe 21"
+        assert facts["operation"] == "menu" and facts["city"] == "Delhi"
+        assert facts["examples"][0]["dish"] == "Pav Bhaji (Regular)"
+        return {
+            "candidates": [
+                {
+                    "finishReason": "STOP",
+                    "content": {
+                        "parts": [
+                            {"text": "Pav Bhaji (Regular) at Dosa Cafe 21 is ₹92."}
+                        ]
+                    },
+                }
+            ]
+        }
+
+    monkeypatch.setenv("GENIE_REPLY_MODE", "gemini")
+    monkeypatch.setenv("GEMINI_API_KEY", "fixture")
+    monkeypatch.setattr(replies, "generate_content", render)
+    token = (
+        api.post(
+            "/api/eval/token",
+            json={"city": "Delhi", "diet": "veg", "allergens": [], "budget": 500},
+        )
+        .raise_for_status()
+        .json()["token"]
+    )
+    response = api.post(
+        "/api/eval/chat",
+        headers={"Authorization": f"Bearer {token}"},
+        json={"text": "Show the menu for Dosa Cafe 21"},
+    ).raise_for_status()
+    events = [json.loads(line[6:]) for line in response.text.splitlines() if line]
+    assert any(event["type"] == "dishes" for event in events)
+    assert events[-1]["data"]["reply_source"] == "gemini"
+    assert "".join(
+        event["data"] for event in events if event["type"] == "message_delta"
+    ).strip() == ("Pav Bhaji (Regular) at Dosa Cafe 21 is ₹92.")
+
+
+@pytest.mark.parametrize(
+    ("mode", "outcome", "source"),
+    [
+        ("template", "rewritten", "template"),
+        ("gemini", "rewritten", "gemini"),
+        ("gemini", "price_changed", None),
+        ("gemini", "unavailable", None),
+    ],
+)
+def test_optional_gemini_reply_preserves_checkout(
+    api, token, monkeypatch, mode, outcome, source
+):
+    called = []
+
+    async def render(body, usage, *, optional):
+        assert optional and "tools" not in body
+        verified = json.loads(body["contents"][0]["parts"][0]["text"])["verified_reply"]
+        assert "Shall I place the order?" in verified
+        called.append(verified)
+        if outcome == "unavailable":
+            raise planner.GeminiUnavailable("Unavailable")
+        answer = "Here’s a quick recap. " + verified
+        if outcome == "price_changed":
+            answer = answer.replace("₹343", "₹999")
+        usage.append({"totalTokenCount": 25})
+        return {
+            "candidates": [
+                {"finishReason": "STOP", "content": {"parts": [{"text": answer}]}}
+            ]
+        }
+
+    monkeypatch.setenv("GEMINI_API_KEY", "fixture")
+    monkeypatch.setenv("GENIE_REPLY_MODE", mode)
+    monkeypatch.setattr(replies, "generate_content", render)
+    headers = {"Authorization": f"Bearer {token}"}
+    response = api.post(
+        "/api/eval/chat", json={"text": "Add D0001"}, headers=headers
+    ).raise_for_status()
+    events = [json.loads(line[6:]) for line in response.text.splitlines() if line]
+    reply = "".join(
+        event["data"] for event in events if event["type"] == "message_delta"
+    )
+    assert bool(called) == (mode == "gemini")
+    assert ("quick recap" in reply) == (source == "gemini")
+    if source:
+        assert "₹343" in reply and "₹999" not in reply
+    else:
+        assert not reply
+        assert all(e["type"] != "error" for e in events)
+    done = events[-1]["data"]
+    assert done["reply_source"] == source and done["reply_ms"] >= 0
+    assert done["provider_error"] == (source is None)
+    assert (
+        next(e["data"]["total"] for e in events if e["type"] == "confirmation_required")
+        == 343
+    )
+    assert api.get("/api/orders", headers=headers).json() == []
+
+
+def test_follow_up_adds_each_remaining_variant_and_recovers_menu_from_cart(
+    api, monkeypatch
+):
+    async def unexpected_plan(*args):
+        pytest.fail("These explicit requests should resolve without Gemini")
+
+    monkeypatch.setenv("GEMINI_API_KEY", "fixture")
+    monkeypatch.setattr(planner, "invoke", unexpected_plan)
+    token = (
+        api.post(
+            "/api/eval/token",
+            json={"city": "Delhi", "diet": "nonveg", "allergens": [], "budget": 1000},
+        )
+        .raise_for_status()
+        .json()["token"]
+    )
+    headers = {"Authorization": f"Bearer {token}"}
+    context = ""
+
+    def chat(message):
+        nonlocal context
+        body = {"text": message} if isinstance(message, str) else {"action": message}
+        response = api.post(
+            "/api/eval/chat", json={**body, "context": context}, headers=headers
+        ).raise_for_status()
+        events = [json.loads(line[6:]) for line in response.text.splitlines() if line]
+        assert all(event["type"] != "error" for event in events)
+        context = events[-1]["data"]["context"]
+        return {event["type"]: event["data"] for event in events}
+
+    chat("Show the menu for Dosa Cafe 21")
+    chat("Add D0516")
+    options = chat("add pani puri")["dishes"]
+    plain = next(item for item in options if item["name"] == "Pani Puri")
+    chat({"kind": "add_item", "dish_id": plain["id"]})
+    preview = chat("add other two pani puri options as well")["confirmation_required"]
+    assert {item["name"]: item["quantity"] for item in preview["items"]} == {
+        "Chicken Kathi Roll (Special)": 1,
+        "Pani Puri": 1,
+        "Pani Puri (Regular)": 1,
+        "Pani Puri (Combo)": 1,
+    }
+    assert preview["total"] == 368
+
+    api.post(
+        "/api/add_to_cart",
+        headers=headers,
+        json={"operation": "remove", "dish_id": plain["id"]},
+    ).raise_for_status()
+    context = ""  # The cart panel resets chat context after an edit.
+    updated = chat("add one pani puri combo and one bhel puri special")["cart_update"]
+    assert {item["name"]: item["quantity"] for item in updated["items"]} == {
+        "Chicken Kathi Roll (Special)": 1,
+        "Pani Puri (Regular)": 1,
+        "Pani Puri (Combo)": 2,
+        "Bhel Puri (Special)": 1,
+    }
+    updated = chat("add one pani puri combo")["cart_update"]
+    assert (
+        sum(
+            item["quantity"]
+            for item in updated["items"]
+            if item["name"] == "Pani Puri (Combo)"
+        )
+        == 3
+    )
+    context = ""
+    menu = chat("show menu")["dishes"]
+    assert menu and {item["restaurant_id"] for item in menu} == {"R021"}
+    assert api.get("/api/orders", headers=headers).json() == []
+
+
+@pytest.mark.parametrize(
+    "clear_in_chat", [True, False], ids=["chat-clear", "cart-controls"]
+)
+def test_repeated_add_to_cart_after_clearing(api, clear_in_chat):
+    token = (
+        api.post(
+            "/api/eval/token",
+            json={"city": "Delhi", "diet": "veg", "allergens": [], "budget": 2000},
+        )
+        .raise_for_status()
+        .json()["token"]
+    )
+    headers = {"Authorization": f"Bearer {token}"}
+    context = ""
+
+    def chat(text):
+        nonlocal context
+        response = api.post(
+            "/api/eval/chat", json={"text": text, "context": context}, headers=headers
+        ).raise_for_status()
+        events = [json.loads(line[6:]) for line in response.text.splitlines() if line]
+        assert all(e["type"] != "error" for e in events)
+        context = events[-1]["data"]["context"]
+        return {e["type"]: e["data"] for e in events}
+
+    def quantities():
+        cart = (
+            api.post("/api/view_cart", json={}, headers=headers)
+            .raise_for_status()
+            .json()
+        )
+        return {item["id"]: item["quantity"] for item in cart["items"]}
+
+    initial = chat("add pav bhaji and dabeli (regular) to cart")
+    assert initial["confirmation_required"]["items"]
+    assert quantities() == {"D0522": 1, "D0517": 1}
+    further = chat(
+        "Could you add a pav bhaji and one regular dabeli to my cart, please?"
+    )
+    assert "cart_switch_required" not in further
+    assert quantities() == {"D0522": 2, "D0517": 2}
+
+    assert "cart_switch_required" in chat("Add D2773")
+    if clear_in_chat:
+        cleared = chat("Please remove all items from my cart")
+        assert cleared["cart_update"]["items"] == []
+    else:
+        for dish_id in quantities():
+            api.post(
+                "/api/add_to_cart",
+                headers=headers,
+                json={"operation": "remove", "dish_id": dish_id},
+            ).raise_for_status()
+    assert quantities() == {}
+
+    after_clear = chat("add pav bhaji and dabeli (regular) to cart")
+    assert "cart_switch_required" not in after_clear
+    assert after_clear["confirmation_required"]["total"] == 207
+    assert quantities() == {"D0522": 1, "D0517": 1}
+    assert api.get("/api/orders", headers=headers).json() == []
+
+
+def test_peanut_chikki_large_prompts_before_switching_restaurants(api, monkeypatch):
+    async def incorrect_plan(*args):
+        pytest.fail("The named size choice should resolve without Gemini")
+
+    monkeypatch.setenv("GEMINI_API_KEY", "fixture")
+    monkeypatch.setattr(planner, "invoke", incorrect_plan)
+    token = (
+        api.post(
+            "/api/eval/token",
+            json={"city": "Delhi", "diet": "veg", "allergens": [], "budget": 500},
+        )
+        .raise_for_status()
+        .json()["token"]
+    )
+    headers = {"Authorization": f"Bearer {token}"}
+    context = ""
+
+    def chat(message, tools):
+        nonlocal context
+        body = {"text": message} if isinstance(message, str) else {"action": message}
+        response = api.post(
+            "/api/eval/chat", json={**body, "context": context}, headers=headers
+        ).raise_for_status()
+        events = [json.loads(line[6:]) for line in response.text.splitlines() if line]
+        assert all(e["type"] != "error" for e in events)
+        assert [e["data"] for e in events if e["type"] == "tool_start"] == tools
+        context = events[-1]["data"]["context"]
+        return {e["type"]: e["data"] for e in events}, "".join(
+            e["data"] for e in events if e["type"] == "message_delta"
+        )
+
+    def cart():
+        return (
+            api.post("/api/view_cart", json={}, headers=headers)
+            .raise_for_status()
+            .json()
+        )
+
+    original, _ = chat(
+        "Add D0522", ["view_cart", "search_restaurants", "add_to_cart", "preview_order"]
+    )
+    original = original["cart_update"]
+    for response in ("add large", "large"):
+        choices, reply = chat(
+            "Add Peanut Chikki",
+            ["view_cart", "search_restaurants", "search_restaurants"],
+        )
+        assert "Which Peanut Chikki option" in reply
+        by_name = {item["name"]: item for item in choices["dishes"]}
+        assert {"Peanut Chikki (Large)", "Peanut Chikki (Special)"} <= by_name.keys()
+        assert len(by_name) == len(choices["dishes"])
+        assert cart() == original
+        offer, reply = chat(response, ["view_cart"])
+        assert offer["cart_switch_required"]["version"] == original["version"]
+        assert "Peanut Chikki (Large)" in reply
+        assert by_name["Peanut Chikki (Large)"]["restaurant"] in reply
+        assert "Dosa Cafe 21" in reply and "keep your current cart" in reply
+        assert cart() == original
+        if response == "add large":
+            chat("Keep current cart", [])
+            assert cart() == original
+
+    choice, _ = chat(
+        {"kind": "replace_cart", "cart_version": original["version"]},
+        ["view_cart", "add_to_cart", "preview_order"],
+    )
+    assert [item["name"] for item in choice["confirmation_required"]["items"]] == [
+        "Peanut Chikki (Large)"
+    ]
+    assert api.get("/api/orders", headers=headers).json() == []
+
+
+@pytest.mark.parametrize(
+    ("message", "expected"),
+    [
+        ("add bhel puri and DABELI", {"Bhel Puri", "Dabeli"}),
+        (
+            "Add Bhel puri (special) and Pav Bhaji (special)",
+            {"Bhel Puri (Special)", "Pav Bhaji (Special)"},
+        ),
+    ],
+)
+def test_delhi_chat_adds_both_requested_dishes(api, monkeypatch, message, expected):
+    async def incomplete_plan(name, properties, payload, usage):
+        return {"action": "order", "query": "D0525"}
+
+    monkeypatch.setenv("GEMINI_API_KEY", "fixture")
+    monkeypatch.setattr(planner, "invoke", incomplete_plan)
+    account = (
+        api.post(
+            "/api/register",
+            json={
+                "email": f"delhi-dishes-{'special' if '(' in message else 'plain'}@example.test",
+                "password": "test-example-password",
+                "profile": {
+                    "city": "Delhi",
+                    "diet": "veg",
+                    "allergens": [],
+                    "address": "Flat 4, 12 MG Road",
+                },
+            },
+        )
+        .raise_for_status()
+        .json()
+    )
+    headers = {"Authorization": f"Bearer {account['token']}"}
+    response = api.post(
+        "/api/chat", json={"text": message}, headers=headers
+    ).raise_for_status()
+    events = [json.loads(line[6:]) for line in response.text.splitlines() if line]
+    assert [e["data"] for e in events if e["type"] == "tool_start"] == [
+        "view_cart",
+        "search_restaurants",
+        "search_restaurants",
+        "add_to_cart",
+        "preview_order",
+    ]
+    preview = next(e["data"] for e in events if e["type"] == "confirmation_required")
+    cart = (
+        api.post("/api/view_cart", json={}, headers=headers).raise_for_status().json()
+    )
+    assert len(preview["items"]) == 2
+    actual = {item["name"] for item in preview["items"]}
+    if "(" not in message:
+        actual = {name.partition(" (")[0] for name in actual}
+    assert actual == expected
+    assert {item["quantity"] for item in preview["items"]} == {1}
+    assert preview["items"] == cart["items"]
+    reply = "".join(e["data"] for e in events if e["type"] == "message_delta")
+    assert all(f"1 × {item['name']}" in reply for item in cart["items"])
+    if "(" in message:
+        assert preview["total"] == 184
+    assert api.get("/api/orders", headers=headers).json() == []
+
+
+def test_named_restaurant_menus_resolve_without_gemini(api, monkeypatch):
+    async def incorrect_menu_plan(*args):
+        pytest.fail("Recognized menu requests should resolve without calling Gemini")
+
+    monkeypatch.setenv("GEMINI_API_KEY", "fixture")
+    monkeypatch.setattr(planner, "invoke", incorrect_menu_plan)
+    token = (
+        api.post(
+            "/api/eval/token",
+            json={"city": "Delhi", "diet": "veg", "allergens": [], "budget": 5000},
+        )
+        .raise_for_status()
+        .json()["token"]
+    )
+    headers = {"Authorization": f"Bearer {token}"}
+    context = ""
+
+    def chat(text, tool=None):
+        nonlocal context
+        response = api.post(
+            "/api/eval/chat", json={"text": text, "context": context}, headers=headers
+        ).raise_for_status()
+        events = [json.loads(line[6:]) for line in response.text.splitlines() if line]
+        assert [e["data"] for e in events if e["type"] == "tool_start"] == (
+            [tool] if tool else []
+        )
+        assert all(e["type"] != "error" for e in events)
+        context = events[-1]["data"]["context"]
+        return {e["type"]: e["data"] for e in events}, "".join(
+            e["data"] for e in events if e["type"] == "message_delta"
+        )
+
+    for text in (
+        "Show me the menu for Royal Point 3",
+        "What's on the menu at Royal Point 3 in Delhi?",
+        "Can I see Royal Point 3’s menu?",
+        "Royal Point 3 menu",
+        "Menu R003",
+        "Show me the menu",
+    ):
+        dishes = chat(text, "get_menu")[0]["dishes"]
+        assert dishes and {dish["restaurant_id"] for dish in dishes} == {"R003"}
+
+    unknown, reply = chat("Show me the menu for Imaginary Restaurant")
+    assert "dishes" not in unknown and "imaginary restaurant" in reply
+    choices, reply = chat("Could you show me the menu for Sweet Kitchen?")
+    assert {restaurant["name"] for restaurant in choices["restaurants"]} == {
+        "Sweet Kitchen 39",
+        "Sweet Kitchen 81",
+    }
+    assert "Which menu" in reply
+    dishes = chat("Sweet Kitchen 81", "get_menu")[0]["dishes"]
+    assert dishes and {dish["restaurant_id"] for dish in dishes} == {"R081"}
+    assert api.post("/api/view_cart", json={}, headers=headers).json()["items"] == []
+    assert api.get("/api/orders", headers=headers).json() == []
+
+
+@pytest.mark.parametrize("replace_with_button", [False, True], ids=["chat", "button"])
+def test_typed_cart_switch_and_multi_dish_add(api, replace_with_button):
+    token = (
+        api.post(
+            "/api/eval/token",
+            json={"city": "Delhi", "diet": "veg", "allergens": [], "budget": 5000},
+        )
+        .raise_for_status()
+        .json()["token"]
+    )
+    headers = {"Authorization": f"Bearer {token}"}
+    context = ""
+
+    def chat(message):
+        nonlocal context
+        body = {"text": message} if isinstance(message, str) else {"action": message}
+        response = api.post(
+            "/api/eval/chat", json={**body, "context": context}, headers=headers
+        ).raise_for_status()
+        events = [json.loads(line[6:]) for line in response.text.splitlines() if line]
+        context = events[-1]["data"]["context"]
+        assert all(e["type"] != "error" for e in events)
+        return {e["type"]: e["data"] for e in events}, "".join(
+            e["data"] for e in events if e["type"] == "message_delta"
+        )
+
+    def cart():
+        return (
+            api.post("/api/view_cart", json={}, headers=headers)
+            .raise_for_status()
+            .json()
+        )
+
+    original = chat("Add D0522")[0]["cart_update"]
+    offer, reply = chat("Add Veg Hakka Noodles (Large)")
+    assert "cart_switch_required" in offer and "keep your current cart" in reply
+    assert cart() == original
+    chat(
+        {"kind": "keep_cart", "cart_version": offer["cart_switch_required"]["version"]}
+    )
+    assert cart() == original
+
+    mixed, reply = chat("Add Veg Hakka noodles (Large) and Kadai paneer (Regular)")
+    assert "cart_update" not in mixed
+    assert "Veg Hakka Noodles (Large)" in reply and "Kadai Paneer (Regular)" in reply
+    assert "Which restaurant" in reply and cart() == original
+
+    added, _ = chat("Add Dabeli (Combo) and 2 Pani Puri (Regular)")
+    assert {i["name"]: i["quantity"] for i in added["cart_update"]["items"]} == {
+        "Pav Bhaji (Regular)": 1,
+        "Dabeli (Combo)": 1,
+        "Pani Puri (Regular)": 2,
+    }
+    assert added["confirmation_required"]["version"] == original["version"] + 1
+    before_switch = cart()
+    offer, _ = chat("Add Veg Hakka Noodles (Large) and Egg Fried Rice (Special)")
+    assert "cart_switch_required" not in offer  # Egg is restricted by this profile.
+    assert cart() == before_switch
+    offer, _ = chat("Add Veg Hakka Noodles (Large) and Veg Manchurian (Regular)")
+    assert cart() == before_switch
+    version = offer["cart_switch_required"]["version"]
+    confirmation = (
+        {"kind": "replace_cart", "cart_version": version}
+        if replace_with_button
+        else "Yes, replace my cart"
+    )
+    replaced, _ = chat(confirmation)
+    assert {i["name"] for i in replaced["confirmation_required"]["items"]} == {
+        "Veg Hakka Noodles (Large)",
+        "Veg Manchurian (Regular)",
+    }
+    assert api.get("/api/orders", headers=headers).json() == []
+
+
+@pytest.mark.parametrize("use_model", [False, True], ids=["local", "gemini"])
+def test_add_same_item_one_more_quantity(api, monkeypatch, use_model):
+    model_requests = []
+    if use_model:
+
+        async def draft(name, properties, payload, usage):
+            model_requests.append(payload["request"])
+            query = "D0525" if len(model_requests) == 1 else "same item"
+            return {"action": "order", "query": query}
+
+        monkeypatch.setenv("GEMINI_API_KEY", "fixture")
+        monkeypatch.setattr(planner, "invoke", draft)
+    token = (
+        api.post(
+            "/api/eval/token",
+            json={"city": "Delhi", "diet": "veg", "allergens": [], "budget": 5000},
+        )
+        .raise_for_status()
+        .json()["token"]
+    )
+    headers = {"Authorization": f"Bearer {token}"}
+
+    def chat(text, context=""):
+        response = api.post(
+            "/api/eval/chat", json={"text": text, "context": context}, headers=headers
+        ).raise_for_status()
+        events = [json.loads(line[6:]) for line in response.text.splitlines() if line]
+        return {e["type"]: e["data"] for e in events}, events
+
+    added, _ = chat("Add Bhel Puri (Special)")
+    first = added["cart_update"]["items"][0]
+    assert first["quantity"] == 1
+    repeated, events = chat(
+        "add the same item one more quantity", added["done"]["context"]
+    )
+    cart = (
+        api.post("/api/view_cart", json={}, headers=headers).raise_for_status().json()
+    )
+    assert [(item["id"], item["quantity"]) for item in cart["items"]] == [
+        (first["id"], 2)
+    ]
+    assert cart["total"] == 2 * added["cart_update"]["total"]
+    assert repeated["confirmation_required"]["items"] == cart["items"]
+    assert [e["data"] for e in events if e["type"] == "tool_start"] == [
+        "view_cart",
+        "add_to_cart",
+        "preview_order",
+    ]
+    assert api.get("/api/orders", headers=headers).json() == []
+    if use_model:
+        assert model_requests == []
+
+    other_id = "D0522"
+    second, _ = chat(f"Add {other_id}", repeated["done"]["context"])
+    assert len(second["cart_update"]["items"]) == 2
+    repeated_second, _ = chat(
+        "add the same item one more quantity", second["done"]["context"]
+    )
+    assert {
+        item["id"]: item["quantity"] for item in repeated_second["cart_update"]["items"]
+    } == {
+        first["id"]: 2,
+        other_id: 2,
+    }
+    ambiguous, ambiguous_events = chat("add the same item one more quantity")
+    assert "cart_update" not in ambiguous
+    reply = "".join(e["data"] for e in ambiguous_events if e["type"] == "message_delta")
+    assert "Which dish would you like me to add more of?" in reply
+
+
+@pytest.mark.parametrize("use_model", [False, True], ids=["local", "gemini"])
+def test_chennai_delivery_eta_and_result_count(api, monkeypatch, use_model):
+    if use_model:
+
+        async def draft(name, properties, payload, usage):
+            assert name == "plan"
+            return {"action": "search", "query": "food", "max_eta_minutes": 30}
+
+        monkeypatch.setenv("GEMINI_API_KEY", "fixture")
+        monkeypatch.setattr(planner, "invoke", draft)
+    token = (
+        api.post(
+            "/api/eval/token",
+            json={"city": "Chennai", "diet": "nonveg", "allergens": [], "budget": 5000},
+        )
+        .raise_for_status()
+        .json()["token"]
+    )
+    headers = {"Authorization": f"Bearer {token}"}
+    context = ""
+
+    def chat(text):
+        nonlocal context
+        response = api.post(
+            "/api/eval/chat", json={"text": text, "context": context}, headers=headers
+        ).raise_for_status()
+        events = [json.loads(line[6:]) for line in response.text.splitlines() if line]
+        assert [e["data"] for e in events if e["type"] == "tool_start"] == [
+            "search_restaurants"
+        ]
+        context = events[-1]["data"]["context"]
+        return {e["type"]: e["data"] for e in events}, "".join(
+            e["data"] for e in events if e["type"] == "message_delta"
+        )
+
+    early = chat("Find food that delivers within 30 minutes")[0]["dishes"]
+    assert len(early) == 8
+    assert all(d["eta_minutes"] <= 30 for d in early)
+    late = chat("Find food which deliver after 30 minutes")[0]["dishes"]
+    assert len(late) == 8
+    assert all(d["eta_minutes"] > 30 for d in late)
+    more = chat("Get me 12 options with delivery after 30 minutes")[0]["dishes"]
+    assert len(more) == 12
+    assert all(d["eta_minutes"] > 30 for d in more)
+    capped = chat("Show me 40 options with delivery after 30 minutes")[0]["dishes"]
+    assert len(capped) == 25
+    none, reply = chat("Find food that delivers after 300 minutes")
+    assert "dishes" not in none
+    assert "at least 301 minutes" in reply
 
 
 @pytest.mark.parametrize("buttons", [False, True], ids=["chat", "buttons"])

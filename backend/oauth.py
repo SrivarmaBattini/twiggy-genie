@@ -37,7 +37,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from starlette.routing import Route, request_response
 
-from .auth import Login, authenticate
+from .auth import Login, authenticate, session_version
 from .database import db
 
 SCOPE = "twiggy:mcp"
@@ -112,6 +112,15 @@ def load(connection, kind, key, *, consume=False):
     return json.loads(row["payload"]) if row else None
 
 
+def load_current_grant(connection, kind, key, *, consume=False):
+    data = load(connection, kind, key, consume=consume)
+    if data and data.pop("session_version", 0) == session_version(
+        connection, data["subject"]
+    ):
+        return data
+    return None
+
+
 class GrantRefresh(RefreshToken):
     family: str
 
@@ -130,6 +139,7 @@ def issue_tokens(connection, client_id, uid, scopes, family, deadline):
         "scopes": scopes,
         "resource": resource(),
         "family": family,
+        "session_version": session_version(connection, uid),
     }
     save(
         connection,
@@ -206,12 +216,14 @@ class Provider:
 
     async def load_authorization_code(self, client, authorization_code):
         with db() as conn:
-            data = load(conn, "code", authorization_code)
+            data = load_current_grant(conn, "code", authorization_code)
         return AuthorizationCode(code=authorization_code, **data) if data else None
 
     async def exchange_authorization_code(self, client, authorization_code):
         with db(lock_user=authorization_code.subject) as conn:
-            if not load(conn, "code", authorization_code.code, consume=True):
+            if not load_current_grant(
+                conn, "code", authorization_code.code, consume=True
+            ):
                 raise TokenError(
                     "invalid_grant",
                     "This authorization code was already used or expired.",
@@ -227,7 +239,7 @@ class Provider:
 
     async def load_refresh_token(self, client, refresh_token):
         with db() as conn:
-            data = load(conn, "refresh", refresh_token)
+            data = load_current_grant(conn, "refresh", refresh_token)
         return (
             GrantRefresh(token=refresh_token, **data)
             if data and data["client_id"] == client.client_id
@@ -238,7 +250,9 @@ class Provider:
         if SCOPE not in scopes or refresh_token.resource != resource():
             raise TokenError("invalid_scope", "The twiggy:mcp scope is required.")
         with db(lock_user=refresh_token.subject) as conn:
-            if not load(conn, "refresh", refresh_token.token, consume=True):
+            if not load_current_grant(
+                conn, "refresh", refresh_token.token, consume=True
+            ):
                 raise TokenError(
                     "invalid_grant", "This refresh token was already used or expired."
                 )
@@ -256,7 +270,7 @@ class Provider:
 
     async def load_access_token(self, token):
         with db() as conn:
-            data = load(conn, "access", token)
+            data = load_current_grant(conn, "access", token)
         return GrantAccess(token=token, **data) if data else None
 
     async def revoke_token(self, token):
@@ -354,7 +368,7 @@ async def consent(request):
     else:
         try:
             credentials = Login(email=form.get("email"), password=form.get("password"))
-            uid = await run_in_threadpool(authenticate, credentials)
+            uid, version = await run_in_threadpool(authenticate, credentials)
         except (ValidationError, HTTPException):
             return consent_page(
                 "Sign-in failed. Start the connection again and check your Twiggy email and password.",
@@ -382,6 +396,7 @@ async def consent(request):
                     "expires_at": expiry,
                     "resource": resource(),
                     "subject": uid,
+                    "session_version": version,
                 },
                 expiry,
             )

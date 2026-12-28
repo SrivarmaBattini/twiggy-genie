@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from . import auth, oauth, server
+from . import auth, oauth, password_reset, server
 from .catalog import dishes, places
 from .chat import router
 from .database import setup
@@ -38,6 +38,7 @@ app.add_middleware(
     ],
 )
 app.include_router(auth.router)
+app.include_router(password_reset.router)
 
 
 @app.exception_handler(ValueError)

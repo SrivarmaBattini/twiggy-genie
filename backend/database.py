@@ -21,6 +21,11 @@ SCHEMA = (
         id TEXT PRIMARY KEY, uid TEXT REFERENCES users(id), snapshot TEXT,
         created DOUBLE PRECISION, cancelled INTEGER DEFAULT 0
     )""",
+    """CREATE TABLE IF NOT EXISTS password_resets (
+        uid TEXT PRIMARY KEY REFERENCES users(id), token_hash TEXT UNIQUE,
+        requested_at BIGINT NOT NULL, expires BIGINT,
+        session_version INTEGER NOT NULL DEFAULT 0
+    )""",
     """CREATE TABLE IF NOT EXISTS oauth_records (
         kind TEXT NOT NULL, key TEXT NOT NULL, payload TEXT NOT NULL,
         expires BIGINT, family TEXT, PRIMARY KEY (kind, key)

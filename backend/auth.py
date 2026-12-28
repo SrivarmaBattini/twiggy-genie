@@ -53,9 +53,13 @@ class Profile(Evaluation):
         return self
 
 
+Email = Annotated[str, Field(pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$", max_length=254)]
+Password = Annotated[str, Field(min_length=8, max_length=128)]
+
+
 class Login(Strict):
-    email: str = Field(pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$", max_length=254)
-    password: str = Field(min_length=8, max_length=128)
+    email: Email
+    password: Password
 
 
 class Registration(Login):
@@ -67,21 +71,35 @@ class AccountSession(Strict):
     profile: Profile
 
 
-def issue(uid):
+def session_version(connection, uid):
+    row = connection.execute(
+        "select session_version from password_resets where uid=?", (uid,)
+    ).fetchone()
+    return row["session_version"] if row else 0
+
+
+def issue(uid, version=0):
     return {
         "token": jwt.encode(
-            {"sub": uid, "exp": int(time.time()) + 86400}, secret, algorithm="HS256"
+            {"sub": uid, "exp": int(time.time()) + 86400, "session_version": version},
+            secret,
+            algorithm="HS256",
         )
     }
 
 
 def identify(token):
     try:
-        uid = jwt.decode(
+        claims = jwt.decode(
             token, secret, algorithms=["HS256"], options={"require": ["sub", "exp"]}
-        )["sub"]
+        )
+        uid = claims["sub"]
         with db() as c:
-            if c.execute("select 1 from users where id=?", (uid,)).fetchone():
+            if c.execute(
+                "select 1 from users where id=?", (uid,)
+            ).fetchone() and claims.get("session_version", 0) == session_version(
+                c, uid
+            ):
                 return uid
     except jwt.InvalidTokenError:
         pass
@@ -113,11 +131,14 @@ def register(data: Registration):
 def authenticate(data: Login):
     with db() as c:
         r = c.execute(
-            "select * from users where email=?", (data.email.lower(),)
+            """select users.id, users.password, coalesce(password_resets.session_version, 0) as session_version
+               from users left join password_resets on password_resets.uid=users.id
+               where users.email=?""",
+            (data.email.lower(),),
         ).fetchone()
     try:
         if r and hasher.verify(r["password"], data.password):
-            return r["id"]
+            return r["id"], r["session_version"]
     except VerifyMismatchError:
         pass
     raise HTTPException(401, "Incorrect email or password")
@@ -125,7 +146,7 @@ def authenticate(data: Login):
 
 @router.post("/login")
 def login(data: Login):
-    return issue(authenticate(data))
+    return issue(*authenticate(data))
 
 
 @router.post("/eval/token")

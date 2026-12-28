@@ -69,6 +69,8 @@ actions = {
         Edit,
         Cart,
         "Add, update absolute quantity, remove, or replace replace_id with dish_id. "
+        "To add multiple dishes atomically, send additional_items and expected_version from view_cart. "
+        "Use clear_cart with expected_version from view_cart when the user explicitly asks to empty the cart. "
         "Use replace_cart only after the user agrees to replace the whole cart, and send expected_version from view_cart.",
     ),
     "view_cart": (Strict, Cart, "Read current cart, constraints, total and ETA."),

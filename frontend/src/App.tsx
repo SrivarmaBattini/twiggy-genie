@@ -17,6 +17,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import Account from "./Profile";
+import PasswordReset from "./PasswordReset";
 import McpSetup from "./McpSetup";
 import {
   api,
@@ -96,10 +97,31 @@ function Summary({ cart }: { cart: Cart }) {
   );
 }
 export default function App() {
+  const [resetToken, setResetToken] = useState(
+    () =>
+      new URLSearchParams(location.hash.slice(1)).get("reset-password") ?? "",
+  );
   const [session, setSession] = useState<{ email: string; profile: Profile }>(),
     [checking, setChecking] = useState(() => !!auth()),
     [sessionError, setSessionError] = useState(""),
     [mode, setMode] = useState("Sign in");
+  useEffect(() => {
+    const openResetLink = () => {
+      const token = new URLSearchParams(location.hash.slice(1)).get(
+        "reset-password",
+      );
+      if (token === null) return;
+      setResetToken(token);
+      history.replaceState(
+        history.state,
+        "",
+        location.pathname + location.search,
+      );
+    };
+    openResetLink();
+    window.addEventListener("hashchange", openResetLink);
+    return () => window.removeEventListener("hashchange", openResetLink);
+  }, []);
   useEffect(() => {
     if (!auth()) return;
     api("session")
@@ -109,7 +131,7 @@ export default function App() {
       )
       .finally(() => setChecking(false));
   }, []);
-  if (session)
+  if (session && !resetToken)
     return <OrderingApp profile={session.profile} email={session.email} />;
   return (
     <>
@@ -134,7 +156,19 @@ export default function App() {
             orders.
           </p>
         </section>
-        {checking ? (
+        {resetToken || mode === "Forgot password" ? (
+          <PasswordReset
+            token={resetToken}
+            back={(updated) => {
+              if (updated) {
+                setSession(undefined);
+                setSessionError("");
+              }
+              setResetToken("");
+              setMode("Sign in");
+            }}
+          />
+        ) : checking ? (
           <p role="status">Checking your session…</p>
         ) : sessionError ? (
           <div className="auth-form">
@@ -219,6 +253,8 @@ function OrderingApp({
     type("");
     fail("");
     const msg: Message = { text: "" };
+    const cards: Pick<Message, "dishes" | "restaurants"> = {};
+    let cartUpdated = false;
     const next = [...messages, { user: displayText }];
     show([...next, msg]);
     try {
@@ -226,15 +262,36 @@ function OrderingApp({
         typeof input === "string" ? { text: input } : { action: input };
       await stream(turn, context.current, (kind, d) => {
         if (kind === "tool_start" || kind === "tool_result") return;
-        if (kind === "done") context.current = d.context;
+        if (kind === "dishes" || kind === "restaurants") {
+          cards[kind] = d;
+          return;
+        }
+        if (kind === "done") {
+          context.current = d.context;
+          Object.assign(msg, cards);
+          if (
+            d.provider_error &&
+            !msg.text &&
+            !msg.error &&
+            !cartUpdated &&
+            !msg.dishes?.length &&
+            !msg.restaurants?.length &&
+            !msg.confirmation_required &&
+            !msg.cart_switch_required &&
+            !msg.order
+          ) {
+            msg.text = "Please try again.";
+          }
+        }
         if (kind === "message_delta") msg.text += d;
-        if (kind === "cart_update") setCart(d);
+        if (kind === "cart_update") {
+          cartUpdated = true;
+          setCart(d);
+        }
         if (kind === "delivery_address")
           setProfile((current) => ({ ...current, address: d }));
         if (
           [
-            "dishes",
-            "restaurants",
             "confirmation_required",
             "cart_switch_required",
             "error",
@@ -261,15 +318,13 @@ function OrderingApp({
           operation: n ? "update" : "remove",
           quantity: n || 1,
           dish_id: i.id,
+          expected_version: cart.version,
         }),
       );
       context.current = "";
-      show([
-        ...messages,
-        { text: "Cart updated. Preview it to confirm the new total." },
-      ]);
     } catch (e) {
       fail((e as Error).message);
+      await refresh();
     } finally {
       loading(false);
     }

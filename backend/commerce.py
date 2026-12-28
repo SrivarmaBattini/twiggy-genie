@@ -11,6 +11,7 @@ from .catalog import Allergy, City, Diet, Dish, Restaurant, Strict, dishes, eta,
 from .database import db
 
 Count = Annotated[StrictInt, Field(ge=1, le=1000)]
+MAX_SEARCH_RESULTS = 25
 
 
 class Rules(Strict):
@@ -24,10 +25,15 @@ class Search(Rules):
     city: City | None = None
     veg_type: Literal["veg", "egg", "nonveg"] | None = None
     query: str = ""
+    query_scope: Literal["any", "dish", "restaurant"] = "any"
+    any_queries: list[Annotated[str, Field(min_length=1)]] | None = Field(
+        None, max_length=6
+    )
     cuisine: str = ""
     restaurant_id: str = ""
     restaurant_name: str = ""
     max_price: int | None = None
+    min_eta_minutes: int | None = Field(None, gt=0)
     min_rating: float = 0
     min_restaurant_rating: float = 0
     min_spice_level: int = 0
@@ -36,20 +42,28 @@ class Search(Rules):
     quantity: Count = 1
     sort_by: Literal["price", "rating", "eta"] = "rating"
     replace_id: str = ""
-    limit: int = Field(8, ge=1, le=25)
+    for_new_cart: bool = False
+    limit: int = Field(8, ge=1, le=MAX_SEARCH_RESULTS)
 
 
 class Menu(Search):
     restaurant_id: str
-    limit: int = Field(25, ge=1, le=25)
+    limit: int = Field(MAX_SEARCH_RESULTS, ge=1, le=MAX_SEARCH_RESULTS)
 
 
-class Edit(Rules):
+class CartAddition(Strict):
     dish_id: str
     quantity: Count = 1
-    operation: Literal["add", "update", "remove", "replace", "replace_cart"] = "add"
+
+
+class Edit(Rules, CartAddition):
+    dish_id: str = ""
+    operation: Literal[
+        "add", "update", "remove", "replace", "replace_cart", "clear_cart"
+    ] = "add"
     replace_id: str = ""
     expected_version: int | None = Field(None, ge=0)
+    additional_items: list[CartAddition] | None = Field(None, max_length=9)
 
 
 class Place(Strict):
@@ -70,6 +84,8 @@ class Item(Dish):
 class Results(Strict):
     restaurants: list[Restaurant]
     dishes: list[Item]
+    restaurant_name_matches: list[Restaurant] = []
+    dish_name_match: bool = False
 
 
 class Cart(Strict):
@@ -172,9 +188,15 @@ def summarize(cart, p, rules, v):
 
 
 def search(q, cart, p, rules):
-    rest = {k: n for k, n in cart.items() if k != q.replace_id}
+    rest = (
+        {} if q.for_new_cart else {k: n for k, n in cart.items() if k != q.replace_id}
+    )
     base = summarize(rest, p, rules, 0)
+    query = q.query.casefold()
+    alternatives = [term.casefold() for term in q.any_queries or []]
     hits = []
+    matched_restaurants = {}
+    dish_name_match = False
     for d in dishes.values():
         r = places[d.restaurant_id]
         if (
@@ -192,9 +214,15 @@ def search(q, cart, p, rules):
             or q.cuisine.lower() not in r.cuisine.lower()
         ):
             continue
-        if (
-            q.query.lower()
-            not in " ".join([r.name, d.name, d.id, r.id, r.cuisine]).lower()
+        dish_text = f"{d.name} {d.id}".casefold()
+        restaurant_text = f"{r.name} {r.id}".casefold()
+        catalog_text = {
+            "dish": dish_text,
+            "restaurant": restaurant_text,
+            "any": f"{restaurant_text} {dish_text} {r.cuisine.casefold()}",
+        }[q.query_scope]
+        if query not in catalog_text or (
+            alternatives and not any(term in catalog_text for term in alternatives)
         ):
             continue
         if (
@@ -212,9 +240,15 @@ def search(q, cart, p, rules):
         ):
             continue
         try:
-            hits.append(item(d, q.quantity, p, rules))
+            candidate = item(d, q.quantity, p, rules)
         except ValueError:
             continue
+        if q.min_eta_minutes is None or candidate.eta_minutes >= q.min_eta_minutes:
+            hits.append(candidate)
+            if query and query in restaurant_text:
+                matched_restaurants[r.id] = r
+            if query and query in dish_text:
+                dish_name_match = True
     hits.sort(
         key=lambda i: (
             {"price": i.price, "rating": -i.rating, "eta": i.eta_minutes}[q.sort_by],
@@ -228,6 +262,8 @@ def search(q, cart, p, rules):
             : q.limit
         ],
         dishes=selected,
+        restaurant_name_matches=list(matched_restaurants.values())[: q.limit],
+        dish_name_match=dish_name_match,
     )
 
 
@@ -290,15 +326,34 @@ def execute(uid, name, q):
 
         if isinstance(q, Edit):
             k = q.dish_id
-            if q.operation == "replace_cart":
+            if q.additional_items:
+                check(
+                    q.operation in {"add", "replace_cart"}, "Invalid combined cart edit"
+                )
+                check(
+                    q.expected_version is not None,
+                    "Review the current cart before adding multiple dishes",
+                )
+            if q.operation == "clear_cart":
                 check(
                     q.expected_version == v,
-                    "Your cart changed. Add the new dish again to review the replacement.",
+                    "Your cart changed. Check the latest cart before clearing it.",
                 )
-                replacement = {k: q.quantity}
-                result = summarize(replacement, p, rules, v + 1)
-                save(replacement, rules)
+                if not cart:
+                    return summarize(cart, p, rules, v)
+                result = summarize({}, p, Rules(), v + 1)
+                save({}, result.rules)
                 return result
+            check(k in dishes, "Invalid dish or quantity")
+            if q.operation == "replace_cart" or q.expected_version is not None:
+                check(
+                    q.expected_version == v,
+                    "Your cart changed. Add the new dish again to review the replacement."
+                    if q.operation == "replace_cart"
+                    else "Your cart changed. Review the current cart and try again.",
+                )
+            if q.operation == "replace_cart":
+                cart = {}
             if q.operation == "replace":
                 check(q.replace_id in cart, "Select a dish to replace")
                 del cart[q.replace_id]
@@ -309,6 +364,10 @@ def execute(uid, name, q):
             else:
                 cart[k] = q.quantity + (
                     0 if q.operation == "update" else cart.get(k, 0)
+                )
+            for addition in q.additional_items or ():
+                cart[addition.dish_id] = (
+                    cart.get(addition.dish_id, 0) + addition.quantity
                 )
             result = summarize(cart, p, rules, v + 1)
             save(cart, rules if cart else Rules())

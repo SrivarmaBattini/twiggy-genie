@@ -71,7 +71,8 @@ Set values in `backend/.env` or the host environment. Only the frontend API orig
 | Setting | Use |
 |---|---|
 | JWT_SECRET | Generate with `python -c "import secrets; print(secrets.token_urlsafe(48))"`. Keep private. Omitting it rotates the signing key at restart. |
-| GEMINI_API_KEY, GEMINI_MODEL | Enable Gemini native function calling. Default model is `gemini-3.8-flash`. Verify access in your account. Without a key the UI identifies Local mode, a limited rule-based parser. |
+| GEMINI_API_KEY, GEMINI_MODEL | Enable Gemini planning and replies. Default model is `gemini-3.8-flash`. With `GENIE_REPLY_MODE=template` and no key, chat uses the limited local parser. |
+| GENIE_REPLY_MODE | Defaults to `gemini`. Gemini writes search, menu, clarification, and checkout replies from backend-verified facts. Tool calls, checkout controls and confirmations use the backend results. If Gemini cannot write a reply, the app reports the error. Set `template` to opt into the previous wording for comparison. |
 | DB_PATH | Writable SQLite file. Default is twiggy.db in the working directory. |
 | DATABASE_URL | Optional private PostgreSQL connection string. Overrides SQLite for server-side storage. |
 | PORT, MCP_URL | Local Uvicorn port and optional remote MCP endpoint. Without MCP_URL, Genie makes MCP HTTP requests directly to its FastAPI app. Only configure an MCP_URL you trust because it receives bearer credentials. |
@@ -83,7 +84,11 @@ Set values in `backend/.env` or the host environment. Only the frontend API orig
 
 Gemini receives user chat, relevant ordering constraints, recent context and selected tool data. The service omits profile address, coordinates, account credentials and confirmation IDs from model context. When Genie asks for a delivery address, the checkout controller handles the address reply directly. Avoid putting sensitive details in other chat messages. A provider error does not silently switch to local mode. Local mode handles common commands and catalog names but cannot reliably interpret free-form language. Check profile restrictions and preview details.
 
+To compare replies in PowerShell, set `$env:GENIE_REPLY_MODE = 'template'` before starting Uvicorn. Set it to `'gemini'` and restart to return to the default. The final chat stream event includes `reply_source` and `reply_ms`, which report the selected wording path and time spent preparing the reply. Gemini reply calls are included in the existing token usage totals.
+
 ## REST and MCP
+
+The sign-in form's **Forgot password?** option emails a single-use link that expires after 30 minutes. Set `SMTP_HOST`, `SMTP_FROM`, and the credentials required by your mail provider (`SMTP_USERNAME` and `SMTP_PASSWORD`). Set `SMTP_PORT` to the provider's TLS port. Port 465 uses implicit TLS and other ports use STARTTLS. Set `PASSWORD_RESET_URL` to the frontend address, using the deployed HTTPS URL on staging. Local development defaults to `http://127.0.0.1:5173/`. Successful resets sign out existing sessions and require MCP connectors to reconnect.
 
 [FastAPI docs](http://127.0.0.1:8000/docs) list the request schemas. Register with POST /api/register using email, password (8–128 characters) and a nested profile with city, diet, allergens and an optional address. POST /api/login with email and password. Pass the returned token as `Authorization: Bearer <token>` for GET or PUT /api/profile, GET /api/orders, POST /api/chat and POST /api/<tool_name>. Use an empty JSON object for tools without arguments. JWTs expire after 24 hours.
 

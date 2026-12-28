@@ -238,6 +238,16 @@ export default function Account({
         <button className="primary" disabled={busy || locating}>
           {edit ? "Save profile" : mode}
         </button>
+        {login && (
+          <button
+            type="button"
+            className="link"
+            disabled={busy}
+            onClick={() => set("Forgot password")}
+          >
+            Forgot password?
+          </button>
+        )}
         {!edit && (
           <button
             type="button"
